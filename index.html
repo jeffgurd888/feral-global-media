@@ -176,6 +176,21 @@
     .thermal{grid-template-columns:1fr}
     .foot{grid-template-columns:1fr}
   }
+
+  /* ── Feral Search ── */
+  .searchwrap{background:var(--panel);border-bottom:1px solid var(--line);padding:14px 0}
+  .searchbox{display:flex;gap:8px}
+  .searchbox input{flex:1;min-height:52px;font-size:17px;padding:12px 16px;border-radius:12px;border:2px solid var(--acid-dim);background:var(--bg2);color:var(--ink)}
+  .searchbox button{min-height:52px;padding:0 20px;border-radius:12px;border:0;background:var(--acid);color:#0a1400;font-weight:800;font-size:16px;cursor:pointer}
+  .searchnote{color:var(--muted);font-size:13px;margin-top:8px}
+  #searchResults{display:none;padding:18px 0}
+  .sr-rule{color:var(--muted);font-size:13px;margin-bottom:12px}
+  .sr-card{display:block;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:10px;color:var(--ink);text-decoration:none}
+  .sr-card h3{margin:4px 0}
+  .sr-tag{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--acid);border:1px solid var(--acid-dim);border-radius:999px;padding:2px 8px;margin-right:6px}
+  .sr-verified{color:var(--teal);font-size:12px;font-weight:700}
+  .sr-door{border-top:3px dashed var(--gold);margin:22px 0 12px;padding-top:12px;color:var(--gold);font-weight:800}
+  .sr-call{background:var(--panel2);border:1px solid var(--pink);border-radius:12px;padding:18px;text-align:center}
 </style>
 </head>
 <body>
@@ -184,7 +199,7 @@
 <div class="tickerbar" role="marquee" aria-label="Feral wire headlines">
   <div class="tag">⚡ Breaking</div>
   <div class="ticker-viewport"><div class="ticker-track" id="tickerTrack">
-    <span><a href="#join">THE FERAL CALL IS OPEN — WHAT'S YOUR FERAL? DECLARE YOUR LANE ↓ #BECOMEFERAL</a></span>
+    <span><a href="#join">THE FERAL CALL IS OPEN — are You Feral? DECLARE YOUR LANE ↓ #BECOMEFERAL</a></span>
     <span>FERAL GLOBAL MEDIA LINKEDIN PAGE NOW LIVE — THE COLLABORATION CALL IS OPEN</span>
     <span>GET IN WHERE YOU FIT IN: PICK YOUR STAGE, PICK YOUR LANE</span>
     <span>THE BULLSHIT FILTER: RATINGS NEVER FOR SALE — THE FILTER EATS OUR OWN CLAIMS FIRST</span>
@@ -214,6 +229,7 @@
       <a href="#national">National</a>
       <a href="#global">Global</a>
       <a href="#broadcast">Broadcast</a>
+      <a href="hollywood.html">Hollywood</a>
       <a href="#thermal">Thermal Time</a>
       <a href="#lab">The Lab</a>
       <a href="bullshit-filter.html">The Bullshit Filter</a>
@@ -224,7 +240,17 @@
   </div>
 </header>
 
+
+<!-- ══════════ FERAL SEARCH ══════════ -->
+<div class="searchwrap"><div class="wrap">
+  <form class="searchbox" id="feralSearchForm" role="search">
+    <input type="search" id="feralSearch" placeholder="Search Feral — desks, shows, pages" aria-label="Search Feral" autocomplete="off">
+    <button type="submit">Search</button>
+  </form>
+  <div class="searchnote">Searches Feral Global Media — not the whole web. Verified Feral results first. Try “weather”, “SpongeBetty”, or “local”.</div>
+</div></div>
 <main class="wrap">
+<section id="searchResults" aria-live="polite"></section>
 
   <!-- ══════════ TOP STORY ══════════ -->
   <article class="hero" id="topstory">
@@ -270,7 +296,7 @@
     <a class="cta" href="#join">What's your Feral? ↓</a>
   </section>
 
-  <!-- ══════════ JOIN — WHAT'S YOUR FERAL? ══════════ -->
+  <!-- ══════════ JOIN — are You Feral? ══════════ -->
   <section class="desk" id="join">
     <div class="desk-head">
       <h2>Join the Movement</h2><span class="chip regional">#BecomeFeral</span>
@@ -553,6 +579,87 @@
     }
     tick(); setInterval(tick, 1000);
   })();
+</script>
+
+<script>
+// Feral Search (built 2026-12-10, Zero's ruling: bench behind a labeled door).
+// Static in-page index; refreshed on the 3-hour Feral cycle. Searches Feral only — not the web.
+(function(){
+var FERAL=[
+ {t:"Top Story — Feral Global Media Stands Up Its Own Page",d:"Top Story",u:"#topstory",s:"The launch: the network built in the open, with whoever shows up.",k:"launch top story page door open"},
+ {t:"The Feral Call — are You Feral?",d:"Join",u:"#join",s:"Declare your lane. Become Feral.",k:"join movement recruit are you feral whats your feral become"},
+ {t:"Feral Live — The Desk Is Open",d:"Broadcast",u:"#broadcast",s:"Live desk clock, Schoolcraft, Michigan.",k:"live desk clock schoolcraft"},
+ {t:"Local Desk",d:"Local",u:"#local",s:"Stage 1: Schoolcraft and Kalamazoo County.",k:"local schoolcraft kalamazoo stage 1"},
+ {t:"Park and Fish: Airbnb for Your Favorite Fishing Spots",d:"Local",u:"#local",s:"Local business, on the ice.",k:"fishing ice park fish super bowl"},
+ {t:"Ghosted (2014): The Roots Are Local",d:"Local",u:"#local",s:"Film heritage from the archive.",k:"ghosted film 2014 cinema"},
+ {t:"Regional Desk",d:"Regional",u:"#regional",s:"Stage 2: Michigan and the Great Lakes.",k:"regional michigan great lakes stage 2"},
+ {t:"Fringe Comedy Network / FCK'd TV",d:"Regional",u:"#regional",s:"In development, adult parody — labeled parody.",k:"comedy fckd tv parody"},
+ {t:"National Desk",d:"National",u:"#national",s:"Stage 3: the national stage.",k:"national stage 3"},
+ {t:"The Bullshit Filter",d:"National",u:"bullshit-filter.html",s:"Ratings never for sale. The filter eats our own claims first.",k:"bullshit filter ratings verification claims"},
+ {t:"The Little Scientist: A First Book at Every Scale",d:"National",u:"#national",s:"The book line, nine scales.",k:"book little scientist scales"},
+ {t:"Global Desk",d:"Global",u:"#global",s:"Stage 4: the global stage.",k:"global stage 4 world"},
+ {t:"Half Baked Tet½",d:"Global",u:"#global",s:"Film pitch.",k:"half baked tet film pitch"},
+ {t:"Pelagic / River Gates",d:"Global",u:"#global",s:"Vision line — labeled vision.",k:"pelagic river gates vision"},
+ {t:"Broadcast Guide",d:"Broadcast",u:"#broadcast",s:"What airs, and where.",k:"broadcast guide shows air"},
+ {t:"SpongeBetty and Friends",d:"Shows",u:"#broadcast",s:"Season 1 complete and live: 6 episodes + 6 vlogs, @spongebetty.circl on TikTok.",k:"spongebetty sponge betty tiktok cartoon episodes vlogs season 1 complete"},
+ {t:"SpongeBetty Season 1 — Complete, Now Live on TikTok",d:"Shows",u:"https://www.tiktok.com/@spongebetty.circl",s:"All 6 episodes + 6 vlogs live with SEO captions and AI-generated labels, verified 2026-12-11 (14 posts on the page).",k:"spongebetty season 1 complete episodes vlogs ep01 ep02 ep03 ep05 ep06 ep08 tiktok live cartoon"},
+ {t:"SpongeBetty EP05 — Ink (now live)",d:"Shows",u:"https://www.tiktok.com/@spongebetty.circl/video/7717883816844512543",s:"Episode 5, verified live on @spongebetty.circl, 2026-12-10; caption added 2026-12-11.",k:"spongebetty ep05 episode 5 ink tiktok live cartoon"},
+ {t:"Pip n' Pop / Yip n' Yap",d:"Shows",u:"#broadcast",s:"Catalog and cast. Production paused — nothing new until the pause lifts.",k:"pip pop yip yap twins costumes"},
+ {t:"Jolly Roger Radio",d:"Broadcast",u:"jolly-roger-radio/station.html",s:"Legal pirate radio station page. Built, not yet on air.",k:"jolly roger radio pirate station listen"},
+ {t:"Feral Global Media Daily",d:"Daily",u:"#topstory",s:"The daily paper line.",k:"daily paper news"},
+ {t:"Feral Hollywood — The Entertainment Desk",d:"Hollywood",u:"hollywood.html",s:"Film, music, and the shows that raised us. Headbanger's Ball daily.",k:"hollywood entertainment desk film music movies culture"},
+ {t:"Headbanger's Ball Daily — The Complete MTV Archive",d:"Hollywood",u:"hollywood.html#headbangers-ball",s:"One video a day, in order, from the MTV Headbanger's Ball archive playlist (1,759 entries read live 2026-12-11). Day 1: Cinderella — Somebody Save Me.",k:"headbanger headbangers ball mtv metal heavy metal videos playlist archive riki rachtman cinderella somebody save me day 1"},
+ {t:"Chain of Verification",d:"Verification",u:"chain.html",s:"How a claim earns the verified mark.",k:"chain verification verified truth human"},
+ {t:"About This Network",d:"About",u:"#about",s:"Independent storytelling studio, Schoolcraft, Michigan.",k:"about network studio founder"},
+ {t:"Feral on LinkedIn",d:"Posts",u:"https://www.linkedin.com/company/feral-global-media/",s:"The Feral Global Media LinkedIn Page.",k:"linkedin page posts social"},
+ {t:"Feral Daily — Andre Calwise Freed After 23+ Years (2026-12-11)",d:"Posts",u:"https://facebook.com/61596770141206/posts/pfbid02iouv7C2KDsbx8WnstFNNS53GSwfDXh2ycp6txAqSvLh5fm3q28eduwEhFfP4JMxal/",s:"Regional desk: conviction vacated, released Dec. 8; live on Facebook Page, LinkedIn Page, and Threads. Source: Michigan Law.",k:"feral daily post calwise exoneration michigan innocence clinic detroit regional facebook linkedin threads"},
+ {t:"Feral Daily — First Post (2026-12-10)",d:"Posts",u:"https://facebook.com/61596770141206/posts/pfbid02SwVNPsUf5pLcws4cu21EbDNqV4TWNS8iRCg4scf8QoWKkNkascumZKthViYS5fiWl/",s:"The first Feral daily post, live on the Facebook Page; also on Threads and the LinkedIn Page.",k:"feral daily post facebook threads linkedin first"},
+ {t:"Feral Overnight — Kalamazoo County Bookings",d:"Overnight",u:"#local",s:"Who was booked overnight, from the official Kalamazoo County Sheriff roster. Charges are allegations, not convictions.",k:"feral overnight bookings jail roster sheriff kalamazoo county arrested"},
+ {t:"Feral Drone Drop — Eyewitness Sky Footage",d:"Drone Drop",u:"drone-drop/README.md",s:"Human-verified eyewitness sky footage: UAP, storms, fires, events. Original file + date/time/location required; verification before airing. Archive at 0 verified.",k:"drone drop footage eyewitness sky uap storms fires submit video pilot"},
+ {t:"Feral Verified ET/UAP Repo",d:"UAP Repo",u:"uap-repo/README.md",s:"Graded VERIFIED / IDENTIFIED / DEBUNKED / UNRESOLVED. Verified means provenance verified, never alien confirmed. 100% Against Reptilian Propaganda.",k:"uap et repo verified identified debunked unresolved reptilian propaganda sky footage archive"},
+ {t:"Schoolcraft / Kalamazoo Weather",d:"Local",u:"#local",s:"Live local weather card.",k:"weather forecast rain snow temperature kalamazoo schoolcraft",weather:true}
+];
+var BENCH=[
+ {t:"The Lab — Machine-Checked Theorems, Free Forever",d:"Proof (the bench)",u:"#lab",s:"The bench is standalone, separate from Feral. Feral points; the lab proves.",k:"lab theorems lean proof bench census"},
+ {t:"Thermal Time — LogicLock Calendar",d:"Proof (the bench)",u:"#thermal",s:"Modular Thermal Equilibrium Calendar. April 1 is Zero Day.",k:"thermal time calendar logiclock zero day tourbillion"},
+ {t:"thet-logos Repository",d:"Proof (the bench)",u:"https://github.com/jeffgurd888/thet-logos",s:"The corpus home: papers, proofs, ledger — free forever.",k:"thet-logos repo github corpus acmd unity theory"}
+];
+var input=document.getElementById('feralSearch'),box=document.getElementById('searchResults');
+function match(e,q){return (e.t+' '+e.d+' '+e.s+' '+e.k).toLowerCase().indexOf(q)>-1;}
+function card(e,verified){return '<a class="sr-card" href="'+e.u+'"><span class="sr-tag">'+e.d+'</span>'+(verified?'<span class="sr-verified">✓ Human-verified · '+e.d+' desk</span>':'')+'<h3>'+e.t+'</h3><p>'+e.s+'</p></a>';}
+function weatherCard(el){
+ el.innerHTML='<div class="sr-card"><span class="sr-tag">Local</span><h3>Schoolcraft, Michigan — live weather</h3><p id="wx">Loading live conditions…</p><p class="searchnote">Source: Open-Meteo (primary model data, no ads).</p></div>';
+ fetch('https://api.open-meteo.com/v1/forecast?latitude=42.12&longitude=-85.63&current=temperature_2m,weather_code,wind_speed_10m&temperature_unit=fahrenheit&wind_speed_unit=mph')
+ .then(function(r){return r.json();}).then(function(j){var c=j.current;
+   document.getElementById('wx').textContent=Math.round(c.temperature_2m)+'°F now, wind '+Math.round(c.wind_speed_10m)+' mph.';})
+ .catch(function(){document.getElementById('wx').textContent='Live weather unavailable right now — check the Local desk.';});
+}
+function run(q){
+ q=(q||'').trim().toLowerCase();
+ if(!q){box.style.display='none';box.innerHTML='';return;}
+ var f=FERAL.filter(function(e){return match(e,q);});
+ var b=BENCH.filter(function(e){return match(e,q);});
+ var h='<div class="sr-rule">Ranking rule, in the open: verified Feral results first, always. No paid placement. No engagement ranking.</div>';
+ var wx=f.filter(function(e){return e.weather;});
+ if(wx.length){h+='<div id="wxSlot"></div>';}
+ f.filter(function(e){return !e.weather;}).forEach(function(e){h+=card(e,true);});
+ if(!f.length&&!b.length){
+   h+='<div class="sr-call"><h3>Nobody\u2019s reported this yet. Be the human who does.</h3><p>WHAT\u2019S YOUR FERAL?</p><p><a href="#join">Join the movement →</a></p></div>';
+ } else if(f.length){
+   h+='<div class="sr-call"><p>Missing a piece of this story? <a href="#join">Be the human who reports it →</a></p></div>';
+ }
+ if(b.length){
+   h+='<div class="sr-door">🚪 PROOF — THE BENCH, SEPARATE FROM FERAL. Not Feral coverage; no Feral verified mark.</div>';
+   b.forEach(function(e){h+=card(e,false);});
+ }
+ box.innerHTML=h;box.style.display='block';
+ if(wx.length)weatherCard(document.getElementById('wxSlot'));
+ box.scrollIntoView({behavior:'smooth',block:'start'});
+}
+document.getElementById('feralSearchForm').addEventListener('submit',function(ev){ev.preventDefault();run(input.value);});
+input.addEventListener('input',function(){run(input.value);});
+window.__feralSearchTest=run;
+})();
 </script>
 </body>
 </html>

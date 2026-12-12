@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Feral Hollywood — Feral Global Media</title>
+<meta name="description" content="Feral Hollywood: the entertainment desk of Feral Global Media. Headbanger's Ball daily — one video a day from the complete MTV archive, 1987–1995. Real humans. Real news. No AI. Ever.">
+<style>
+  :root{
+    --bg:#06060a; --bg2:#0b0b14; --panel:#10101c; --panel2:#151527;
+    --line:#262640; --ink:#f2f2f8; --muted:#a7a7c2;
+    --acid:#b6ff2e; --acid-dim:#9be15d; --pink:#ff2e88; --red:#ff2222; --gold:#ffb340; --teal:#2ee6c8;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased}
+  a{color:var(--acid-dim)}
+  a:hover{color:var(--acid)}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 18px}
+
+  /* ── Masthead (matches landing page) ─────────────── */
+  header.mast{border-bottom:3px solid var(--acid);background:
+    radial-gradient(900px 300px at 85% -80px, rgba(255,46,136,.20), transparent 60%),
+    radial-gradient(700px 260px at 8% -60px, rgba(182,255,46,.13), transparent 60%), var(--bg2)}
+  .dateline{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;
+    padding:10px 0 0;font-size:12.5px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+  .dateline b{color:var(--ink)}
+  .wordmark{display:flex;align-items:center;gap:18px;padding:14px 0 6px;flex-wrap:wrap}
+  .wordmark img{width:74px;height:74px;border-radius:50%;object-fit:cover;border:2px solid var(--acid);
+    box-shadow:0 0 22px rgba(182,255,46,.35)}
+  .wordmark h1{margin:0;font-size:clamp(38px,6.4vw,68px);line-height:.92;letter-spacing:-.02em;font-weight:900}
+  .wordmark h1 .fm{color:var(--acid);text-shadow:0 0 26px rgba(182,255,46,.45)}
+  .wordmark h1 .gm{color:var(--pink)}
+  .wordmark .slogan{font-size:clamp(14px,2vw,18px);color:var(--gold);font-weight:700;letter-spacing:.05em;margin-top:4px}
+  nav.desks{display:flex;flex-wrap:wrap;gap:2px;padding:10px 0 14px}
+  nav.desks a{color:var(--ink);text-decoration:none;font-weight:800;font-size:13.5px;letter-spacing:.07em;
+    text-transform:uppercase;padding:8px 13px;border:1px solid transparent;border-radius:8px}
+  nav.desks a:hover{border-color:var(--line);background:var(--panel);color:var(--acid)}
+  nav.desks a.hot{color:var(--pink)}
+  nav.desks a.here{border-color:var(--pink);background:var(--panel);color:var(--pink)}
+
+  /* ── Desk scaffolding (matches landing page) ─────── */
+  section.desk{margin:34px 0}
+  .desk-head{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--line);
+    padding-bottom:8px;margin-bottom:16px;flex-wrap:wrap}
+  .desk-head h2{margin:0;font-size:clamp(23px,3vw,32px);letter-spacing:-.01em;font-weight:900;text-transform:uppercase}
+  .desk-head .stage{color:var(--muted);font-size:13.5px}
+  .kicker{font-size:12px;font-weight:900;letter-spacing:.13em;text-transform:uppercase;color:var(--pink)}
+  .lede{color:var(--muted);line-height:1.55;font-size:16px;max-width:840px;margin:0 0 14px}
+  .lede b{color:var(--ink)}
+  .chip{display:inline-block;font-size:11px;font-weight:900;letter-spacing:.1em;padding:4px 9px;
+    border-radius:999px;text-transform:uppercase;background:#3a0f2a;color:#ff7ab8}
+  .cta{display:inline-block;background:var(--acid);color:#0a0f02;font-weight:900;text-decoration:none;
+    padding:11px 18px;border-radius:10px;font-size:14.5px;letter-spacing:.02em;margin-top:4px}
+  .cta:hover{background:#cfff6b;color:#0a0f02}
+  .cta.ghost{background:transparent;color:var(--acid);border:1px solid var(--acid);margin-left:8px}
+
+  /* ── Headbanger's Ball feature ───────────────────── */
+  .ball{border:2px solid var(--pink);border-radius:18px;padding:24px 26px;
+    background:radial-gradient(800px 300px at 90% -80px, rgba(255,34,34,.22), transparent 60%),
+    radial-gradient(700px 280px at 5% -60px, rgba(182,255,46,.12), transparent 60%),
+    linear-gradient(180deg,#170a18,#0d0d18)}
+  .ball h2{margin:6px 0 8px;font-size:clamp(28px,4.4vw,46px);font-weight:900;letter-spacing:-.01em;line-height:1.02}
+  .ball h2 .metal{color:var(--pink);text-shadow:0 0 28px rgba(255,46,136,.45)}
+  .ball p{color:var(--muted);line-height:1.55;font-size:15.5px;margin:0 0 12px;max-width:860px}
+  .ball p b{color:var(--ink)}
+  .videoframe{position:relative;width:100%;aspect-ratio:16/9;background:#000;
+    border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:16px 0 10px}
+  .videoframe iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .credit{color:var(--muted);font-size:13px;line-height:1.55;margin:0 0 6px}
+  .credit b{color:var(--ink)}
+
+  /* ── Today's video slot (filled by the daily cadence) */
+  .today{background:var(--panel);border:1px dashed #3d3d63;border-radius:14px;padding:18px 20px}
+  .today h3{margin:6px 0 8px;font-size:21px;line-height:1.15}
+  .today p{margin:0;color:var(--muted);line-height:1.55;font-size:15px}
+  .today p b{color:var(--ink)}
+
+  /* ── Feral Call band (matches landing page) ──────── */
+  .callband{margin:34px 0 22px;border:2px solid var(--pink);border-radius:18px;padding:26px 28px;
+    background:radial-gradient(800px 300px at 90% -80px, rgba(255,34,34,.22), transparent 60%),
+    radial-gradient(700px 280px at 5% -60px, rgba(182,255,46,.12), transparent 60%),
+    linear-gradient(180deg,#170a18,#0d0d18)}
+  .callband .alarm{font-size:clamp(26px,4vw,42px);font-weight:900;letter-spacing:-.01em;line-height:1.05;margin:6px 0 8px}
+  .callband .bigline{font-size:clamp(19px,2.6vw,26px);font-weight:800;line-height:1.3;margin:0 0 8px;color:var(--ink)}
+  .callband .bigline .noai{color:var(--acid)}
+  .callband p{color:var(--muted);line-height:1.55;font-size:15.5px;margin:0 0 12px;max-width:840px}
+  .callband p b{color:var(--ink)}
+
+  /* ── Footer (matches landing page) ───────────────── */
+  footer{border-top:3px solid var(--acid);margin-top:36px;background:var(--bg2)}
+  .foot{padding:24px 0 30px;display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:22px}
+  .foot h4{margin:0 0 10px;font-size:13px;letter-spacing:.11em;text-transform:uppercase;color:var(--acid)}
+  .foot ul{list-style:none;margin:0;padding:0}
+  .foot li{margin:0 0 7px;font-size:14px}
+  .foot a{color:var(--muted);text-decoration:none}
+  .foot a:hover{color:var(--acid)}
+  .foot p{color:var(--muted);font-size:13.5px;line-height:1.55;margin:0}
+  .colophon{border-top:1px solid var(--line);padding:13px 0 20px;font-size:12.5px;color:var(--muted);
+    display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+
+  @media(max-width:900px){
+    .foot{grid-template-columns:1fr}
+    .ball,.callband{padding:20px 18px}
+    .wordmark img{width:58px;height:58px}
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════ MASTHEAD ══════════ -->
+<header class="mast">
+  <div class="wrap">
+    <div class="dateline">
+      <span><b>Feral Hollywood</b> · The Entertainment Desk</span>
+      <span>Schoolcraft, Michigan · No newsroom. No deepfakes. All impulse.</span>
+    </div>
+    <div class="wordmark">
+      <img src="assets/moonman-poster.jpg" alt="Feral Global Media moonman emblem">
+      <div>
+        <h1><span class="fm">FERAL</span> <span class="gm">HOLLYWOOD</span></h1>
+        <div class="slogan">FERAL BY NATURE. MEDIA BY DESIGN.</div>
+      </div>
+    </div>
+    <nav class="desks" aria-label="News desks">
+      <a href="index.html#local">Local</a>
+      <a href="index.html#regional">Regional</a>
+      <a href="index.html#national">National</a>
+      <a href="index.html#global">Global</a>
+      <a href="index.html#broadcast">Broadcast</a>
+      <a class="here" href="hollywood.html" aria-current="page">Hollywood</a>
+      <a href="index.html#thermal">Thermal Time</a>
+      <a href="index.html#lab">The Lab</a>
+      <a href="bullshit-filter.html">The Bullshit Filter</a>
+      <a href="chain.html">The Chain</a>
+      <a class="hot" href="index.html#join">Become Feral</a>
+      <a class="hot" href="https://www.linkedin.com/company/feral-global-media/">Get In ↗</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ══════════ THE DESK ══════════ -->
+  <section class="desk" id="hollywood">
+    <div class="desk-head">
+      <h2>🎬 The Entertainment Desk</h2>
+      <span class="chip">Hollywood</span>
+      <span class="stage">Film, music, and the shows that raised us — covered by humans, verified by humans.</span>
+    </div>
+    <p class="lede">This is where Feral covers the culture: the movies, the music, the late-night television that wired a generation. <b>REAL HUMANS. REAL NEWS. NO AI. EVER.</b> — the doctrine doesn't stop at the news desk, and neither does the archive.</p>
+  </section>
+
+  <!-- ══════════ HEADBANGER'S BALL DAILY ══════════ -->
+  <section class="ball" id="headbangers-ball" aria-label="Headbanger's Ball daily feature">
+    <div class="kicker">🤘 Daily Feature · The Archive</div>
+    <h2>HEADBANGER'S <span class="metal">BALL</span>, EVERY DAY</h2>
+    <p>From 1987 to 1995, MTV's <b>Headbanger's Ball</b> was the Saturday-midnight church of heavy metal — Kevin Seal, then Adam Curry, then Riki Rachtman, and roughly <b>1,215 music videos</b> that taught a generation what loud was. One dedicated fan compiled every video ever aired on the show into a single playlist. Feral Hollywood shares <b>one video a day</b> from that archive, in order, until the ball ends. That's over three years of daily metal.</p>
+    <div class="videoframe">
+      <iframe src="https://www.youtube.com/embed/videoseries?list=PLFGIvt16_DQYoyVuvl9Cy1vK7tE0fgFMP"
+        title="The Complete Collection of MTV Headbangers Ball — YouTube playlist"
+        loading="lazy"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+        referrerpolicy="strict-origin-when-cross-origin"
+        allowfullscreen></iframe>
+    </div>
+    <p class="credit"><b>Credit, plainly:</b> Headbanger's Ball is MTV's. The videos belong to the artists and their labels. The playlist — <a href="https://www.youtube.com/playlist?list=PLFGIvt16_DQYoyVuvl9Cy1vK7tE0fgFMP">“The Complete Collection of MTV Headbangers Ball”</a> — was compiled by a fan archivist on YouTube. Feral links and embeds; we don't re-upload what's not ours. Press play and it runs the archive in order.</p>
+    <a class="cta" href="https://www.youtube.com/playlist?list=PLFGIvt16_DQYoyVuvl9Cy1vK7tE0fgFMP">The full playlist on YouTube ↗</a>
+  </section>
+
+  <!-- ══════════ TODAY'S VIDEO (daily cadence fills this slot) ══════════ -->
+  <section class="desk" id="today">
+    <div class="desk-head">
+      <h2>📺 Today's Video</h2>
+      <span class="stage">One a day, in archive order — shared on the Feral pages.</span>
+    </div>
+    <!-- DAILY CADENCE SLOT: the feral daily job replaces the contents of
+         #todaysVideo with today's pick (title, date, link, one Feral line).
+         Keep the id. Do not auto-post anywhere from this page. -->
+    <div class="today" id="todaysVideo">
+      <div class="kicker">The Daily Pick</div>
+      <h3>The ball drops soon.</h3>
+      <p>The daily Headbanger's Ball pick lands here — <b>one video a day</b> from the archive, shared on the Feral Facebook Page, LinkedIn Page, and Threads. Until the first pick is staged, press play on the playlist above and start at the beginning: 1987, where it all kicked off.</p>
+    </div>
+  </section>
+
+  <!-- ══════════ THE FERAL CALL ══════════ -->
+  <section class="callband" aria-label="The Feral Call">
+    <div class="kicker">The Movement · The Call</div>
+    <h2 class="alarm">🚨 are You Feral?</h2>
+    <p class="bigline"><span class="noai">REAL HUMANS. REAL NEWS. NO AI. EVER.</span></p>
+    <p>Know the deep cuts? Remember the night a video changed your life? The Hollywood desk is accepting people — <b>reviewers, archivists, metal historians, filmmakers</b> — anyone who can cover the culture like a human who was there. Don't just follow the news. Become part of the people reporting it.</p>
+    <a class="cta" href="index.html#join">What's your Feral? ↓</a>
+    <a class="cta ghost" href="index.html">Back to the front page</a>
+  </section>
+
+</main>
+
+<!-- ══════════ FOOTER ══════════ -->
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div>
+        <h4>Feral Global Media</h4>
+        <p>An independent storytelling studio out of Schoolcraft, Michigan. Local → regional → national → global. Get in where you fit in.</p>
+      </div>
+      <div>
+        <h4>Desks</h4>
+        <ul>
+          <li><a href="index.html#local">Local</a></li>
+          <li><a href="index.html#regional">Regional</a></li>
+          <li><a href="index.html#national">National</a></li>
+          <li><a href="index.html#global">Global</a></li>
+          <li><a href="hollywood.html">Hollywood</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Get In</h4>
+        <ul>
+          <li><a href="https://www.linkedin.com/company/feral-global-media/">LinkedIn Page ↗</a></li>
+          <li><a href="index.html#join">Become Feral</a></li>
+          <li><a href="chain.html">The Chain of Verification</a></li>
+          <li><a href="bullshit-filter.html">The Bullshit Filter</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="colophon">
+      <span>FERAL GLOBAL MEDIA · FERAL BY NATURE. MEDIA BY DESIGN.</span>
+      <span>REAL HUMANS. REAL NEWS. NO AI. EVER.</span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
