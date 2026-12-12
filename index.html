@@ -191,6 +191,33 @@
   .sr-verified{color:var(--teal);font-size:12px;font-weight:700}
   .sr-door{border-top:3px dashed var(--gold);margin:22px 0 12px;padding-top:12px;color:var(--gold);font-weight:800}
   .sr-call{background:var(--panel2);border:1px solid var(--pink);border-radius:12px;padding:18px;text-align:center}
+
+  /* ── Sideways scroll, on purpose (Zero, 2026-12-11) ──
+     Page never overflows sideways by accident; card sections are
+     intentional horizontal snap-scroll rails you swipe. */
+  html,body{overflow-x:clip;max-width:100%}
+  img{max-width:100%}
+  .ticker-viewport{min-width:0}
+  .searchbox input{min-width:0}
+  .grid>*,.livegrid>*,.hero>*,.thermal>*,.foot>*{min-width:0}
+  a,p,li,td{overflow-wrap:break-word}
+  @media(max-width:900px){
+    nav.desks{flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x proximity;
+      -webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:10px}
+    nav.desks::-webkit-scrollbar{display:none}
+    nav.desks a{flex:0 0 auto;scroll-snap-align:start}
+    .grid,.grid.two,.livegrid,.lanes{display:flex;overflow-x:auto;overflow-y:hidden;
+      scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;
+      gap:14px;padding:2px 2px 14px;scrollbar-width:thin;
+      scrollbar-color:var(--acid-dim) var(--panel)}
+    .grid>*,.grid.two>*,.livegrid>*,.lanes>*{flex:0 0 min(84%,340px);scroll-snap-align:start}
+    .card.feature{flex-basis:min(88%,360px)}
+    .desk-head::after{content:"swipe →";color:var(--acid);font-size:12px;
+      font-weight:900;letter-spacing:.1em;text-transform:uppercase}
+    .guide{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;
+      scroll-snap-type:x proximity}
+    .guide th,.guide td{padding:11px 12px}
+  }
 </style>
 </head>
 <body>
