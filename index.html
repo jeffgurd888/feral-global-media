@@ -246,7 +246,7 @@
     <span>GET IN WHERE YOU FIT IN: PICK YOUR STAGE, PICK YOUR LANE</span>
     <span>THE BULLSHIT FILTER: RATINGS NEVER FOR SALE — THE FILTER EATS OUR OWN CLAIMS FIRST</span>
     <span>SUPER BOWL ICE FISHING OPEN SET FOR SAT FEB 13, 2027 — MICHIGAN FREE FISHING WEEKEND</span>
-    <span>THERMAL TIME: TODAY READS 9.3 · DAY 6 ON THE TOURBILLION</span>
+    <span id="tickerThermal">THERMAL TIME: TODAY READS 10.2 · DAY 6 ON THE TOURBILLION</span>
     <span>THE LAB: 16,152 MACHINE-CHECKED THEOREMS — FREE FOREVER, NO PAYWALL, EVER</span>
   </div></div>
 </div>
@@ -255,8 +255,8 @@
 <header class="mast">
   <div class="wrap">
     <div class="dateline">
-      <span><b>Saturday, December 12, 2026</b> · Schoolcraft, Michigan</span>
-      <span>Thermal read: <b>9.3 · day 6</b> · No newsroom. No deepfakes. All impulse.</span>
+      <span><b id="civilDate">Sunday, December 13, 2026</b> · Schoolcraft, Michigan</span>
+      <span>Thermal read: <b id="thermalRead">10.2 · day 6</b> <span id="thermalAddr">(November 8.3)</span> · No newsroom. No deepfakes. All impulse.</span>
     </div>
     <div class="wordmark">
       <img src="assets/moonman-poster.jpg" alt="Feral Global Media moonman emblem" width="1024" height="1024">
@@ -266,6 +266,7 @@
       </div>
     </div>
     <nav class="desks" aria-label="News desks">
+      <a href="#baghead">Baghead</a>
       <a href="#local">Local</a>
       <a href="#regional">Regional</a>
       <a href="#national">National</a>
@@ -319,6 +320,34 @@
       <a class="cta ghost" href="https://github.com/jeffgurd888/feral-global-media">The repo ↗</a>
     </div>
   </article>
+
+  <!-- ══════════ MAIN ANCHOR — BAGHEAD ══════════ -->
+  <section class="desk" id="baghead">
+    <div class="desk-head">
+      <h2>Baghead</h2><span class="chip local">Main Anchor</span>
+      <span class="stage">The face of the desk — no face required.</span>
+    </div>
+    <article class="hero">
+      <div class="hero-art">
+        <img src="assets/baghead-anchor-hero.webp" alt="Baghead, main anchor of Feral Global Media, at the neon anchor desk in front of a glowing world map" width="2048" height="1152" loading="lazy" decoding="async">
+        <div class="livebug"><span class="dot"></span> MAIN ANCHOR</div>
+      </div>
+      <div class="hero-body">
+        <div class="kicker">The Anchor Desk</div>
+        <h2>Meet Baghead, Our Main Anchor</h2>
+        <p><b>Baghead is the main anchor of Feral Global Media.</b> The bag is the point: on this network the story carries the face, not the other way around. No celebrity, no gatekeeper, no newsroom hair — just the desk, the wire, and whoever is human enough to sit behind it.</p>
+        <p>Local, regional, national, global — every desk on this page reports up to Baghead's desk. Charges are allegations, claims wear their tier, and the filter eats our own claims first. Baghead reads it straight.</p>
+        <div class="quote">“No newsroom. No deepfakes. All impulse.”</div>
+        <div class="meta">Feral Global Media · Main Anchor · are You Feral?</div>
+      </div>
+    </article>
+    <div class="grid" style="margin-top:16px">
+      <article class="card"><img class="cardart" src="assets/baghead-anchor-portrait.webp" alt="Portrait of Baghead, main anchor of Feral Global Media, holding a microphone" width="1600" height="1600" loading="lazy" decoding="async"><div class="k">Main Anchor · Portrait</div><h3>Baghead</h3><p>The main anchor, in studio portrait.</p><div class="meta">Credit: Feral Global Media house art</div></article>
+      <article class="card"><img class="cardart" src="assets/media-kit/feral-breaking-wide.png" alt="Feral Breaking Desk card" width="1200" height="630" loading="lazy" decoding="async"><div class="k">Breaking Desk</div><h3>Breaking, Verified First</h3><p>Fast is easy. Verified is the job.</p></article>
+      <article class="card"><img class="cardart" src="assets/media-kit/feral-national-wide.png" alt="Feral National Desk card" width="1200" height="630" loading="lazy" decoding="async"><div class="k">National Desk</div><h3>Stage 3: National</h3><p>From Schoolcraft to the whole country.</p></article>
+      <article class="card"><img class="cardart" src="assets/media-kit/feral-global-wide.png" alt="Feral Global Desk card: the world, verified" width="1200" height="630" loading="lazy" decoding="async"><div class="k">Global Desk</div><h3>Stage 4: Global</h3><p>The world, verified — one desk at a time.</p></article>
+    </div>
+  </section>
 
   <!-- ══════════ THE FERAL CALL ══════════ -->
   <section class="callband" aria-label="The Feral Call">
@@ -383,12 +412,12 @@
   <!-- ══════════ LIVE DESK ══════════ -->
   <section class="livedesk" aria-label="Live desk">
     <h2><span class="dot" style="width:11px;height:11px;background:var(--red)"></span> FERAL LIVE — The Desk Is Open</h2>
-    <p class="sub">This is a one-man network with an open door, so “live” here means what it says: the wires below are the actual state of the studio today, Friday, November 20, 2026 — not a simulation of a newsroom.</p>
+    <p class="sub">This is a one-man network with an open door, so “live” here means what it says: the wires below are the actual state of the studio today, <span id="liveDate">Sunday, December 13, 2026</span> — not a simulation of a newsroom.</p>
     <div class="livegrid">
       <div class="liveitem">
         <div class="t">● On the wire now</div>
         <h3 id="clockbox">Schoolcraft, Michigan — --:--:--</h3>
-        <p>Local time at the studio. Thermal time runs underneath it: today reads <b style="color:var(--gold)">9.3 · day 6</b> on the Archimedean Antikythera Tourbillion. See the Thermal Time desk below.</p>
+        <p>Local time at the studio. Thermal time runs underneath it: today reads <b style="color:var(--gold)" id="liveThermal">10.2 · day 6</b> on the Archimedean Antikythera Tourbillion. See the Thermal Time desk below.</p>
       </div>
       <div class="liveitem">
         <div class="t">● Open call</div>
@@ -411,6 +440,7 @@
     </div>
     <div class="grid">
       <article class="card feature">
+        <img class="cardart" src="assets/media-kit/feral-local-wide.png" alt="Feral Local Desk card: Schoolcraft and Kalamazoo" width="1200" height="630" loading="lazy" decoding="async">
         <div class="k">Local Business · On the Ice</div>
         <h3>Park and Fish: Airbnb for Your Favorite Fishing Spots</h3>
         <p>The local leg of the studio's parent company, Eco-Kleen Co. LLC, does business as <b style="color:var(--ink)">Park and Fish</b> — ice-shanty rentals that work like a short-stay rental for the hardwater season. Two ways in: shanties already set at high-visibility lakes, or a drop-a-pin concierge setup where the shanty, tackle, and bait come to your spot. Twenty-four-hour rentals included.</p>
@@ -495,6 +525,7 @@
 </article>
 
 <article class="card">
+  <img class="cardart" src="assets/media-kit/feral-disclosure-wide.png" alt="Feral Disclosure Desk card: UAP files and military video" width="1200" height="630" loading="lazy" decoding="async">
   <div class="k">Disclosure Desk · Video · Public Domain · Stance 0</div>
   <h3>Watch the Actual Military UAP Videos</h3>
   <p>Release 8's three CENTCOM sensor clips (PR166 / PR168 / PR169) are public domain via DVIDS, AARO-designated Unresolved — sensor motion only, no identification, no size/distance/velocity established. Plus the classic: Navy FLIR "Tic Tac," officially released 2020, still unidentified.</p>
@@ -519,6 +550,7 @@
 </article>
 
 <article class="card">
+  <img class="cardart" src="assets/media-kit/feral-israel-wide.png" alt="Feral Israel Desk card" width="1200" height="630" loading="lazy" decoding="async">
   <div class="k">Israel Desk · Gaza · Attributed · Stance 0</div>
   <h3>At Least Ten Palestinians Reported Killed Friday Despite Ceasefire</h3>
   <p>Palestinian health officials cited by Reuters reported at least ten killed in Israeli attacks across Gaza on Dec 11 (Anadolu reported eight, AFP nine), among them national basketball player Musa Khaled Musa in Maghazi camp. The IDF told AFP some strikes targeted Hamas operatives, others are under investigation. Counts attributed, not Feral-verified.</p>
@@ -533,6 +565,7 @@
         <div class="meta"><a href="https://github.com/jeffgurd888/Project-Palegic-15-minute-floating-cities">The Pelagic design repo ↗</a></div>
       </article>
       <article class="card feature">
+        <img class="cardart" src="assets/media-kit/feral-global-wide.png" alt="Feral Global Desk card: the world, verified" width="1200" height="630" loading="lazy" decoding="async">
         <div class="k">The Manifesto · How This Network Grows</div>
         <h3>Local → Regional → National → Global</h3>
         <p>Most media starts at the top and shouts down. Feral starts at the ground and grows up: stories from our own streets in Schoolcraft first, because a network that can't tell the truth about its own town has no business narrating the world. Then Michigan and the Midwest. Then the country. Then everyone, everywhere.</p>
@@ -581,7 +614,7 @@
     </div>
     <div class="thermal">
       <div>
-        <div class="big">9.3 · day 6<small>Today · Friday, Nov 20, 2026 · on the Tourbillion</small></div>
+        <div class="big"><span id="thermalBig">10.2 · day 6</span><small id="thermalSub">Today · Sunday, Dec 13, 2026 · November 8.3 · on the Tourbillion</small></div>
       </div>
       <div>
         <p><b>LogicLock</b> is this network's clock: the Modular Thermal Equilibrium Calendar, carried on the Archimedean Antikythera Tourbillion. The year is counted in solar longitude and thermal phase, in thirteen modules of four weeks — and the count has a door in it: <b>April 1 is Zero Day, the Clean Residual Day</b>, address 0.0, outside the count entirely. The counted year opens April 2.</p>
@@ -614,6 +647,27 @@
     </div>
   </section>
 
+
+  <!-- ══════════ MEDIA GALLERY ══════════ -->
+  <section class="desk" id="gallery">
+    <div class="desk-head">
+      <h2>Media Gallery</h2>
+      <span class="stage">Every Feral post carries a picture, and a video where one honestly exists. Licensed/public-domain only — never scraped news photos.</span>
+    </div>
+    <div class="grid">
+      <article class="card"><img class="cardart" src="assets/baghead-anchor-hero.webp" alt="Baghead, main anchor of Feral Global Media, at the anchor desk" width="2048" height="1152" loading="lazy" decoding="async"><div class="k">Main Anchor · House Art</div><h3>Baghead at the Desk</h3><p>Our main anchor. The story carries the face.</p><div class="meta">Credit: Feral Global Media house art</div></article>
+      <article class="card"><img class="cardart" src="assets/baghead-anchor-portrait.webp" alt="Portrait of Baghead, main anchor of Feral Global Media" width="1600" height="1600" loading="lazy" decoding="async"><div class="k">Main Anchor · Portrait</div><h3>Baghead</h3><p>Studio portrait of the main anchor.</p><div class="meta">Credit: Feral Global Media house art</div></article>
+      <article class="card"><img class="cardart" src="assets/media-kit/feral-regional-wide.png" alt="Feral Regional Desk card" width="1200" height="630" loading="lazy" decoding="async"><div class="k">Regional Desk</div><h3>Michigan and the Great Lakes</h3><p>Stage 2 of the network.</p></article>
+      <article class="card"><img class="cardart" src="assets/media-kit/feral-breaking-wide.png" alt="Feral Breaking Desk card" width="1200" height="630" loading="lazy" decoding="async"><div class="k">Breaking Desk</div><h3>Breaking, Verified First</h3><p>Fast is easy. Verified is the job.</p></article>
+      <article class="card"><img class="cardart" src="assets/moonman-poster.jpg" alt="Feral moonman emblem poster" width="1024" height="1024" loading="lazy" decoding="async"><div class="k">House Art · Ours</div><h3>The Moonman</h3><p>Feral's emblem art, used across desks when no licensed photo exists.</p><div class="meta">Credit: Feral Global Media house art</div></article>
+      <article class="card"><img class="cardart" src="uap-repo/feral-uap-repo-launch-2026-12-11.png" alt="Feral Verified ET/UAP Repo launch art" width="1080" height="1080" loading="lazy" decoding="async"><div class="k">Disclosure · Video</div><h3>Watch the Military UAP Videos</h3><p>Public-domain sensor clips, AARO Unresolved — insufficient evidence, not alien confirmed.</p><div class="meta"><a href="https://www.dvidshub.net/video/955825/flir-uap">FLIR Tic Tac, official DVIDS copy ↗</a> · <a href="https://www.youtube.com/watch?v=-z3Mj-MWgJ0">Release 9 explainer ↗</a></div></article>
+      <article class="card"><img class="cardart" src="assets/knesset-cc0.jpg" alt="The Knesset building, Jerusalem (CC0 public domain)" width="1280" height="853" loading="lazy" decoding="async"><div class="k">Israel · CC0 Photo · Video</div><h3>Knesset, Jerusalem</h3><p>CC0 public-domain photo via Wikimedia Commons. Video is linked, never re-uploaded.</p><div class="meta"><a href="https://www.facebook.com/reel/1478990253759908/">Watch: Knesset vote ↗</a> · <a href="https://www.facebook.com/reel/1679084617252759/">Watch: Tel Aviv celebrations ↗</a></div></article>
+      <article class="card"><img class="cardart" src="assets/media-kit/feral-hollywood-wide.png" alt="Feral Hollywood Desk card: Headbanger's Ball" width="1200" height="630" loading="lazy" decoding="async"><div class="k">Hollywood · Video Daily</div><h3>Headbanger's Ball, In Order</h3><p>One video a day from the playlist, share/embed only.</p><div class="meta"><a href="https://www.youtube.com/watch?v=LUkqBRC1zUA&list=PLFGIvt16_DQYoyVuvl9Cy1vK7tE0fgFMP&index=1">Day 1: Cinderella — Somebody Save Me ↗</a></div></article>
+      <article class="card"><img class="cardart" src="assets/media-kit/feral-show-wide.png" alt="Feral Show Desk card: SpongeBetty and Friends" width="1200" height="630" loading="lazy" decoding="async"><div class="k">Show · Video</div><h3>SpongeBetty EP01</h3><p>Adult cartoon comedy, AI-generated label on.</p><div class="meta"><a href="https://www.tiktok.com/@spongebetty.circl/video/7716608408199154975">Watch EP01 on TikTok ↗</a></div></article>
+      <article class="card"><img class="cardart" src="assets/media-kit/feral-overnight-wide.png" alt="Feral Overnight card: Kalamazoo County bookings" width="1200" height="630" loading="lazy" decoding="async"><div class="k">Overnight · Card Only, By Rule</div><h3>Feral Overnight</h3><p>Official roster only. No booking photos, no juveniles, ever.</p><div class="meta">Charges are allegations, not convictions</div></article>
+    </div>
+  </section>
+
   <!-- ══════════ ABOUT THIS NETWORK ══════════ -->
   <section class="desk" id="about">
     <div class="desk-head"><h2>About This Network</h2></div>
@@ -625,7 +679,7 @@
 
 <!-- ══════════ BANNER ══════════ -->
 <div class="wrap" style="margin-bottom:6px">
-  <img src="assets/feral-banner.png" alt="Feral Global Media banner: the moonman poster art with the gold Archimedean Tourbillion medallion reading 9.3 · day 6" style="width:100%;border-radius:14px;border:1px solid var(--line);display:block" width="2256" height="382" loading="lazy" decoding="async">
+  <img src="assets/feral-banner.png" alt="Feral Global Media banner: the moonman poster art with the gold Archimedean Tourbillion medallion" style="width:100%;border-radius:14px;border:1px solid var(--line);display:block" width="2256" height="382" loading="lazy" decoding="async">
 </div>
 
 <!-- ══════════ FOOTER ══════════ -->
@@ -689,11 +743,74 @@
   })();
 </script>
 
+
+<script>
+  // Thermal date, live from the watch engine (Modular Thermal Equilibrium Calendar).
+  // Civil date is Schoolcraft local (America/Detroit). The read is Zero's M.W-D:
+  // month counted from March, week = 7-day block of the month, day in block.
+  // The thermal address uses the watch's pinned Schoolcraft temperature table and
+  // Theta accumulation, read at midday — same engine as thermal-time-watch.html.
+  // Nothing here is hard-coded to a day, so the dateline can never go stale again.
+  (function(){
+    var MC=[-5.7,-4.3,1.1,7.8,13.9,19.2,21.4,20.3,16.1,9.7,3.1,-2.8];
+    var NAMES=["March","April","May","June","Sol","July","August","September","October","November","December","January","February"];
+    function tempC(dt){
+      var anchors=[],dm,ad;
+      for(dm=-2;dm<=2;dm++){ad=new Date(dt.getFullYear(),dt.getMonth()+dm,15,12);anchors.push([ad.getTime(),MC[ad.getMonth()]]);}
+      var t=dt.getTime();
+      for(var i=0;i<anchors.length-1;i++){
+        if(t>=anchors[i][0]&&t<=anchors[i+1][0])
+          return anchors[i][1]+(anchors[i+1][1]-anchors[i][1])*(t-anchors[i][0])/(anchors[i+1][0]-anchors[i][0]);
+      }
+      return MC[dt.getMonth()];
+    }
+    function thermalAddress(d){
+      var cy=(d>=new Date(d.getFullYear(),2,20))?d.getFullYear():d.getFullYear()-1;
+      var cur=new Date(cy,2,20),end=new Date(cy+1,2,20),cum=0,total=0,rec=null;
+      while(cur<end){
+        var tk=tempC(new Date(cur.getFullYear(),cur.getMonth(),cur.getDate(),12))+273.15;
+        if(cur.getFullYear()===d.getFullYear()&&cur.getMonth()===d.getMonth()&&cur.getDate()===d.getDate())
+          rec={before:cum,tk:tk};
+        cum+=tk;cur=new Date(cur.getFullYear(),cur.getMonth(),cur.getDate()+1);
+      }
+      total=cum;
+      var theta=(rec.before+rec.tk*0.5)/total,pos=theta*13,m=Math.min(12,Math.floor(pos));
+      var td=Math.min(27,Math.floor((pos-m)*28));
+      return {name:NAMES[m],mw:(m===0?12:m-1)+"."+(Math.floor(td/7)+1),day:(td%7)+1};
+    }
+    function schoolcraftToday(){
+      var parts=new Intl.DateTimeFormat('en-US',{timeZone:'America/Detroit',year:'numeric',month:'numeric',day:'numeric'}).formatToParts(new Date());
+      var v={};parts.forEach(function(p){v[p.type]=parseInt(p.value,10);});
+      return new Date(v.year,v.month-1,v.day);
+    }
+    function render(){
+      var d=schoolcraftToday();
+      var boundary=(d.getMonth()===3&&d.getDate()===1);
+      var addr=thermalAddress(d);
+      var M=((d.getMonth()-2+12)%12)+1,W=Math.floor((d.getDate()-1)/7)+1,D=((d.getDate()-1)%7)+1;
+      var read=boundary?"0.0 · ZERO.ZERO":(M+"."+W+" · day "+D);
+      var civil=d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+      var civilShort=d.toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric',year:'numeric'});
+      function set(id,text){var el=document.getElementById(id);if(el)el.textContent=text;}
+      set('civilDate',civil);
+      set('liveDate',civil);
+      set('thermalRead',read);
+      set('thermalAddr','('+addr.name+' '+addr.mw+')');
+      set('liveThermal',read);
+      set('thermalBig',read);
+      set('thermalSub','Today · '+civilShort+' · '+addr.name+' '+addr.mw+' · on the Tourbillion');
+      set('tickerThermal','THERMAL TIME: TODAY READS '+read.toUpperCase()+' ON THE TOURBILLION');
+    }
+    render();setInterval(render,60000);
+  })();
+</script>
+
 <script>
 // Feral Search (built 2026-12-10, Zero's ruling: bench behind a labeled door).
 // Static in-page index; refreshed on the 3-hour Feral cycle. Searches Feral only — not the web.
 (function(){
 var FERAL=[
+ {t:"Baghead — Main Anchor of Feral Global Media",d:"Anchor Desk",u:"#baghead",s:"Meet Baghead, our main anchor. The story carries the face, not the other way around.",k:"baghead main anchor desk face studio portrait"},
  {t:"Top Story — Feral Global Media Stands Up Its Own Page",d:"Top Story",u:"#topstory",s:"The launch: the network built in the open, with whoever shows up.",k:"launch top story page door open"},
  {t:"The Feral Call — are You Feral?",d:"Join",u:"#join",s:"Declare your lane. Become Feral.",k:"join movement recruit are you feral whats your feral become"},
  {t:"Feral Live — The Desk Is Open",d:"Broadcast",u:"#broadcast",s:"Live desk clock, Schoolcraft, Michigan.",k:"live desk clock schoolcraft"},
@@ -731,10 +848,16 @@ var FERAL=[
  {t:"Feral Verified ET/UAP Repo",d:"UAP Repo",u:"https://jeffgurd888.github.io/feral-uap-repo/",s:"Graded VERIFIED / IDENTIFIED / DEBUNKED / UNRESOLVED. Verified means provenance verified, never alien confirmed. 100% Against Reptilian Propaganda.",k:"uap et repo verified identified debunked unresolved reptilian propaganda sky footage archive"},
  {t:"Feral Search — Search Feral, Not the Whole Web",d:"Search",u:"https://jeffgurd888.github.io/feral-search/",s:"Searches Feral Global Media only. Verified Feral results first; bench results only behind the labeled PROOF door.",k:"feral search find index desks posts pages"},
  {t:"Headbanger's Ball Day 1 — Cinderella, Somebody Save Me (2026-12-11)",d:"Hollywood",u:"https://facebook.com/61596770141206/posts/pfbid02CgYuoGdBUH28NpLvao957YnHA3wk4KWSgcfavMz1vTBYvRkpFzN8ZBc8o5UFK6p9l/",s:"Day 1 posted live on the Feral Facebook Page and Threads: one video a day, in order, from the MTV Headbanger's Ball archive.",k:"headbanger ball day 1 cinderella somebody save me facebook threads posted hollywood"},
+ {t:"Media Gallery — Pictures and Video, Licensed or Ours",d:"Gallery",u:"#gallery",s:"Every Feral post carries a picture, and a video where one honestly exists. Licensed/public-domain only — never scraped news photos. Moonman house art, military UAP videos, Knesset CC0, Headbanger's Ball, SpongeBetty EP01.",k:"media gallery pictures photos video moonman uap knesset headbanger spongebetty licensed public domain"},
  {t:"Mythos Cartoon Madlib Generator — For Kids",d:"Shows",u:"#madlib",s:"Pick a cast — SpongeBetty and Friends, Pip n' Pop, or Yip n' Yap — order the funny words, and the cartoon pieces auto-cut in your order. Paper sheet with QR code, or digital. No two spec sheets alike.",k:"mythos madlib cartoon generator kids qr spec sheet spongebetty pip pop yip yap learning"},
  {t:"Madlib Cartoon Catalog",d:"Shows",u:"https://jeffgurd888.github.io/feral-madlib/",s:"The Mythos Cartoon Madlib Generator catalog page, linking to the playable Madlib cartoon.",k:"madlib catalog feral-madlib cartoon generator kids"},
  {t:"Feral Breaking — Milwaukee Islamic Dawah Center Shooting (2026-12-11)",d:"Posts",u:"https://facebook.com/61596770141206/posts/pfbid0FDz9VL4C3Lzm977H2ZHnS2hsRDUqutoDMuhKUsj4jZoxK8sN1xyW2c7TURmShbRcl/",s:"Breaking desk, police-confirmed via TMJ4 reporting; posted live on Facebook Page, Threads, and LinkedIn Page, stance 0.",k:"feral breaking milwaukee islamic dawah center shooting police tmj4 facebook threads linkedin"},
  {t:"Feral National — Naomi Whitehead, 116, World's Oldest Living Person (2026-12-11)",d:"Posts",u:"https://facebook.com/61596770141206/posts/pfbid0D5hqrhAfZ6bbWwopsCX5TpFDrAWE8WYPwyGy5CrXSs2S53jSaepvg9e3BhpfMhPGl/",s:"National desk: Naomi Whitehead of Greenville, Pennsylvania, confirmed by Guinness World Records/LongeviQuest; posted live on Facebook Page, Threads, and LinkedIn Page, stance +.",k:"feral national naomi whitehead oldest living person guinness longeviquest greenville pennsylvania facebook threads linkedin"},
+ {t:"Feral Daily — Jake Dickert Named Michigan Head Coach (2026-12-12, staged)",d:"Regional",u:"#regional",s:"Regional desk draft staged for Zero's tap, not yet posted: Jake Dickert, 23rd head coach in Michigan Football history, six-year deal through 2032, from 12-1 Wake Forest. Source: Michigan Athletics.",k:"feral daily regional michigan football jake dickert head coach wake forest staged draft"},
+ {t:"Feral Overnight — Kalamazoo County Bookings (2026-12-12, staged)",d:"Overnight",u:"#local",s:"Overnight draft staged for Zero's tap, not yet posted: 3 people booked Fri night into Sat morning per the official Kalamazoo County Sheriff roster. Charges are allegations, not convictions. No booking photos.",k:"feral overnight kalamazoo county bookings sheriff roster staged draft allegations"},
+ {t:"Headbanger's Ball Day 2 — Dokken, Dream Warriors (2026-12-12, staged)",d:"Hollywood",u:"https://www.youtube.com/watch?v=noLPhZvcBpw&list=PLFGIvt16_DQYoyVuvl9Cy1vK7tE0fgFMP&index=2",s:"Hollywood draft staged for Zero's tap, not yet posted: Day 2 of 1,759, one video a day in order from MTV's Headbanger's Ball archive. Link only, no re-upload.",k:"headbanger ball day 2 dokken dream warriors hollywood staged draft mtv metal"},
+ {t:"Weekly Show Spotlight — SpongeBetty Season 1 Live (2026-12-12, staged)",d:"Shows",u:"https://www.tiktok.com/@spongebetty.circl",s:"Weekly show post draft staged for Zero's tap, not yet posted: SpongeBetty CircleSkirt Season 1 complete — 6 episodes + 6 vlogs live on TikTok, finale EP08 The Network.",k:"weekly show spotlight spongebetty season 1 live ep08 network tiktok staged draft"},
+ {t:"Protected by Jerusalem — Mobileye Sticker Idea (2026-12-12, staged)",d:"Israel",u:"#global",s:"Israel desk draft staged for Zero's tap, not yet posted: Mobileye, headquartered in Jerusalem, says 230M+ vehicles worldwide have its EyeQ technology inside across 50+ automakers. Stance +.",k:"protected by jerusalem mobileye eyeq adas self driving sticker israel staged draft"},
  {t:"Schoolcraft / Kalamazoo Weather",d:"Local",u:"#local",s:"Live local weather card.",k:"weather forecast rain snow temperature kalamazoo schoolcraft",weather:true}
 ];
 var BENCH=[
