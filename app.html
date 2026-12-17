@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>FERAL — Feral Global Media App</title>
+<meta name="description" content="Feral Global Media app: human-verified news, BagHead and the MoonMan, desks, toys, TikTok vote, rules. are You Feral?">
+<link rel="canonical" href="https://jeffgurd888.github.io/feral-global-media/app.html">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#06060a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="FERAL">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<meta property="og:title" content="FERAL — Feral Global Media">
+<meta property="og:description" content="Real humans. Real news. Boots at ground zero. are You Feral?">
+<meta property="og:image" content="https://jeffgurd888.github.io/feral-global-media/icons/icon-512.png">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#06060a;color:#f2f2f8;font-family:system-ui,-apple-system,sans-serif;padding-bottom:84px}
+.hero{position:relative;min-height:52vh;display:flex;align-items:flex-end;overflow:hidden}
+.hero img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 25%;opacity:.82}
+.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 30%,#06060a)}
+.hero-in{position:relative;z-index:2;padding:24px 18px;width:100%}
+.tag{color:#b6ff2e;font-weight:900;letter-spacing:.16em;font-size:12px}
+h1{font-size:clamp(52px,16vw,96px);line-height:.88;margin:6px 0;font-weight:950}
+h1 span{color:#ff2e88}.sub{font-size:18px;font-weight:700}
+main{max-width:980px;margin:auto;padding:8px 14px 30px}
+#install{display:none;width:100%;background:#b6ff2e;color:#06060a;border:0;border-radius:999px;padding:17px;font-size:18px;font-weight:950;margin:14px 0;cursor:pointer}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(min-width:720px){.grid{grid-template-columns:repeat(3,1fr)}}
+.card{display:block;background:#10101c;border:1px solid #262640;border-radius:20px;padding:20px 16px;color:inherit;text-decoration:none;min-height:148px}
+.card:active{transform:scale(.98)}.emoji{font-size:44px;line-height:1}
+.card h2{margin:10px 0 4px;font-size:21px}.card p{margin:0;color:#a7a7c2;line-height:1.4}
+.wide{grid-column:1/-1;background:linear-gradient(135deg,#151527,#2a0f1e);border-color:#ff2e88}
+.dolls{display:flex;gap:8px;overflow-x:auto;padding:16px 2px;scrollbar-width:none}
+.doll{flex:0 0 auto;background:#10101c;border:1px solid #262640;border-radius:999px;padding:10px 15px;font-weight:850}
+footer{text-align:center;color:#a7a7c2;padding:26px 16px;line-height:1.6}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:9;background:rgba(6,6,10,.94);backdrop-filter:blur(12px);border-top:1px solid #262640;display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:env(safe-area-inset-bottom)}
+nav a{color:#f2f2f8;text-decoration:none;text-align:center;padding:10px 2px 8px;font-size:11px;font-weight:850}
+nav a b{display:block;font-size:22px}
+</style></head><body>
+<header class="hero"><img class="bg" src="assets/baghead-anchor-hero.webp" alt="BagHead, Feral anchor" onerror="this.src='icons/icon-512.png'">
+<div class="hero-in"><div class="tag">👑 BAGHEAD · 🌙 MOONMAN · HUMAN-VERIFIED</div>
+<h1>FERAL<span>.</span></h1><div class="sub">Real humans. Real news. Boots at ground zero.<br>are You Feral?</div></div></header>
+<main>
+<button id="install">📱 INSTALL FERAL ON YOUR PHONE</button>
+<div class="dolls" aria-label="Nesting dolls"><span class="doll">Feral Global</span><span class="doll">→ 🌙 MoonMan</span><span class="doll">→ 👑 BagHead</span><span class="doll">→ 🎭 Mystos</span><span class="doll">→ 📖 Mythos</span><span class="doll">→ ♾️</span></div>
+<section class="grid">
+<a class="card wide" href="./"><div class="emoji">📰</div><h2>The Wire</h2><p>Latest Feral front page and News 3 headlines. Stance on its face.</p></a>
+<a class="card" href="tiktok.html"><div class="emoji">🎵</div><h2>TikTok Vote</h2><p>Watch, vote, be counted.</p></a>
+<a class="card" href="hollywood.html"><div class="emoji">🤘</div><h2>Hollywood</h2><p>Headbanger's Ball, one a day.</p></a>
+<a class="card" href="toys.html"><div class="emoji">🪆</div><h2>Toys</h2><p>Here, see what we made.</p></a>
+<a class="card" href="dog-park.html"><div class="emoji">🐕</div><h2>Dog Park</h2><p>Play it.</p></a>
+<a class="card" href="moonman-zoom.html"><div class="emoji">🌙</div><h2>MoonMan Zoom</h2><p>Find him in the dolls.</p></a>
+<a class="card" href="lightning.html"><div class="emoji">⚡</div><h2>Lightning</h2><p>White paper, labeled.</p></a>
+<a class="card" href="rules.html"><div class="emoji">🪨</div><h2>The Rules</h2><p>Written in stone. Selfie. Name. Stance.</p></a>
+<a class="card" href="agenda.html"><div class="emoji">🗂️</div><h2>Desks</h2><p>Local to global. Get in where you fit in.</p></a>
+</section>
+<footer>REAL HUMANS. REAL NEWS. NO AI. EVER.<br>1 🌎❤️ · You, me and the world.<br>
+<a href="https://www.tiktok.com/@nicole.amani" style="color:#b6ff2e">TikTok</a> ·
+<a href="https://facebook.com/61596770141206" style="color:#b6ff2e">Facebook</a> ·
+<a href="https://www.linkedin.com/company/feral-global-media/" style="color:#b6ff2e">LinkedIn</a></footer>
+</main>
+<nav><a href="app.html"><b>🏠</b>Home</a><a href="./"><b>📰</b>Wire</a><a href="tiktok.html"><b>🎵</b>Vote</a><a href="toys.html"><b>🪆</b>Toys</a><a href="rules.html"><b>🪨</b>Rules</a></nav>
+<script>
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+let deferred;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;document.getElementById('install').style.display='block'});
+document.getElementById('install').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;document.getElementById('install').style.display='none'};
+</script></body></html>
