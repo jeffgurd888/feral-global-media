@@ -1,0 +1,214 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>🏓 Infinite Pong | Feral Global Media</title><meta name="description" content="Infinite Pong — a 360° Tempest-style pong toy from Feral Global Media. The ball starts in the middle. Your paddle rides the whole circle. Keep it in play."><style>
+*{box-sizing:border-box}html,body{margin:0;padding:0}
+body{background:#101010;color:#f2ead8;font-family:system-ui,sans-serif;-webkit-user-select:none;user-select:none}
+main{max-width:640px;margin:auto;padding:16px 14px 48px;text-align:center}
+.tag{letter-spacing:.15em;color:#d8b96a;font-weight:700;font-size:13px;margin:6px 0 0}
+h1{font-size:clamp(30px,8vw,52px);line-height:1;margin:8px 0 4px}
+.sub{opacity:.85;margin:4px 0 12px}
+.hud{display:flex;justify-content:space-between;gap:8px;max-width:520px;margin:0 auto 8px;font-weight:700;font-size:15px}
+.hud span{color:#d8b96a}
+.stage{position:relative;max-width:520px;margin:0 auto}
+canvas{display:block;width:100%;height:auto;background:#000;border:2px solid #d8b96a;border-radius:50%;touch-action:none}
+.overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(0,0,0,.55);border-radius:50%;padding:24px}
+.overlay h2{margin:0;font-size:clamp(22px,6vw,34px)}
+.overlay p{margin:0;opacity:.9;max-width:300px}
+.btn{display:inline-block;background:#d8b96a;color:#111;font-weight:800;padding:14px 26px;border-radius:999px;border:0;font-size:17px;cursor:pointer}
+.howto{max-width:520px;margin:14px auto 0;text-align:left;font-size:14px;line-height:1.55;background:#1c1a16;border:2px solid #d8b96a;border-radius:18px;padding:14px 18px}
+.howto b{color:#d8b96a}
+a{color:#d8b96a}
+.foot{margin-top:22px;font-size:14px}
+</style><link rel="canonical" href="https://jeffgurd888.github.io/feral-global-media/infinite-pong.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="🏓 Infinite Pong | Feral Global Media">
+<meta property="og:description" content="The ball starts in the middle. Your paddle rides the whole circle. Keep it in play.">
+<meta property="og:url" content="https://jeffgurd888.github.io/feral-global-media/infinite-pong.html">
+<meta property="og:image" content="https://jeffgurd888.github.io/feral-global-media/assets/baghead-anchor-hero.webp">
+</head><body><main>
+<p class="tag">FERAL TOYS · ONE ENGINE, TWO GAMES</p>
+<h1>🏓 INFINITE PONG</h1>
+<p class="sub">The ball starts in the <b>middle</b>. Your paddle rides the <b>whole circle</b> — Tempest-style. Keep it in play.</p>
+<div class="hud"><div>SCORE <span id="score">0</span></div><div>RETURNS <span id="returns">0</span></div><div>LEVEL <span id="level">1</span></div><div>LIVES <span id="lives">3</span></div></div>
+<div class="stage">
+<canvas id="game" width="520" height="520"></canvas>
+<div class="overlay" id="overlay">
+<h2 id="ovTitle">🏓 INFINITE PONG</h2>
+<p id="ovText">Drag, move the mouse, or use ← → arrow keys to spin the paddle around the rim. The ball only bounces where the paddle is. You have 3 lives.</p>
+<button class="btn" id="startBtn">▶ PLAY</button>
+</div>
+</div>
+<div class="howto">
+<p style="margin-top:0"><b>How it plays:</b> the ball launches from the center. It bounces off the rim <b>only where your paddle is</b> — if it crosses the rim anywhere else, you lose a life. <b>Lives: 3.</b> Every 8 returns, the level climbs. Score = returns, plus level bonuses.</p>
+<p><b>The level cycle</b> (Zero's combination, on its face): the game cycles four twists, then repeats them harder —
+<b>L1</b> standard ball, standard paddle ·
+<b>L2</b> the ball gets <b>bigger</b> ·
+<b>L3</b> the paddle gets <b>smaller</b> ·
+<b>L4</b> the ball gets <b>smaller and faster</b> ·
+then L5–L8 run the same cycle with the base speed up, and so on, forever. It is called Infinite Pong for a reason.</p>
+<p style="margin-bottom:0"><b>Controls:</b> touch-drag or mouse to aim the paddle · ← → / A D keys to spin · tap or Space to launch.</p>
+</div>
+<p class="foot">The mirror twin: <a href="breakout-360.html">🧱 Breakout 360</a> — same engine, opposite game. Bricks in the middle, you work in from the outside.</p>
+<p class="feral-date" style="opacity:.75;font-size:14px">Schoolcraft, Michigan · <span data-feral-date>Today</span> · date auto-updates — never a stale page.</p>
+<p>REAL HUMANS. REAL NEWS. NO AI. EVER. · 1 🌎❤️ are You Feral?</p>
+<p><a href="./">Feral Home</a> · <a href="toys.html">All Toys</a> · <a href="breakout-360.html">Breakout 360</a></p>
+</main>
+<script>
+(function(){
+"use strict";
+var cv=document.getElementById('game'),ctx=cv.getContext('2d');
+var W=520,H=520,CX=260,CY=260,R=238;
+var GOLD='#d8b96a',CREAM='#f2ead8',DIM='#8a7f63',RED='#e05545',TEAL='#57c7b8';
+var scoreEl=document.getElementById('score'),retEl=document.getElementById('returns'),
+    lvlEl=document.getElementById('level'),livEl=document.getElementById('lives'),
+    overlay=document.getElementById('overlay'),ovTitle=document.getElementById('ovTitle'),
+    ovText=document.getElementById('ovText'),startBtn=document.getElementById('startBtn');
+
+var paddle={a:-Math.PI/2,half:0.42,vel:0}; // half = half-span in radians
+var ball={x:CX,y:CY,vx:0,vy:0,r:10};
+var state='ready'; // ready | play | dead | over
+var score=0,returns=0,level=1,lives=3,returnsThisLevel=0,serveTimer=0;
+var keys={},lastInputA=null;
+
+function levelParams(lv){
+  var cyc=(lv-1)%4, round=Math.floor((lv-1)/4);
+  var p={ballR:10,paddleHalf:0.42,speed:2.6+0.25*(lv-1)};
+  if(cyc===1){p.ballR=14;}                 // ball gets bigger
+  if(cyc===2){p.paddleHalf=0.33;}          // paddle gets smaller
+  if(cyc===3){p.ballR=7;p.speed*=1.25;}    // ball smaller + faster
+  p.speed+=round*0.15;
+  return p;
+}
+function applyLevel(){var p=levelParams(level);ball.r=p.ballR;paddle.half=p.paddleHalf;return p;}
+function hud(){scoreEl.textContent=score;retEl.textContent=returns;lvlEl.textContent=level;livEl.textContent=lives;}
+function serve(){
+  var p=applyLevel();
+  ball.x=CX;ball.y=CY;
+  var a=Math.random()*Math.PI*2;
+  ball.vx=Math.cos(a)*p.speed;ball.vy=Math.sin(a)*p.speed;
+  state='play';
+}
+function reset(){
+  score=0;returns=0;level=1;lives=3;returnsThisLevel=0;paddle.a=-Math.PI/2;
+  applyLevel();hud();
+}
+function showOverlay(t,txt,btn){ovTitle.textContent=t;ovText.textContent=txt;startBtn.textContent=btn;overlay.style.display='flex';}
+function hideOverlay(){overlay.style.display='none';}
+
+startBtn.addEventListener('click',function(){
+  if(state==='over'||state==='ready'){reset();}
+  hideOverlay();serve();
+});
+cv.addEventListener('click',function(){if(state==='ready'){reset();hideOverlay();serve();}else if(state==='serve'){hideOverlay();serve();}});
+
+// --- input: pointer angle aims the paddle ---
+function pointerAngle(e){
+  var r=cv.getBoundingClientRect();
+  var x=(e.clientX-r.left)*(W/r.width), y=(e.clientY-r.top)*(H/r.height);
+  return Math.atan2(y-CY,x-CX);
+}
+var dragging=false;
+cv.addEventListener('pointerdown',function(e){dragging=true;lastInputA=pointerAngle(e);cv.setPointerCapture(e.pointerId);});
+cv.addEventListener('pointermove',function(e){
+  if(e.pointerType==='mouse'||dragging){lastInputA=pointerAngle(e);}
+});
+cv.addEventListener('pointerup',function(){dragging=false;});
+cv.addEventListener('pointercancel',function(){dragging=false;});
+window.addEventListener('keydown',function(e){
+  keys[e.key.toLowerCase()]=true;
+  if(e.key===' '){e.preventDefault();if(state==='ready'){reset();hideOverlay();serve();}else if(state==='serve'){hideOverlay();serve();}else if(state==='over'){reset();hideOverlay();serve();}}
+  if(['arrowleft','arrowright','arrowup','arrowdown'].indexOf(e.key.toLowerCase())>=0)e.preventDefault();
+});
+window.addEventListener('keyup',function(e){keys[e.key.toLowerCase()]=false;});
+
+function angDiff(a,b){var d=a-b;while(d>Math.PI)d-=Math.PI*2;while(d<-Math.PI)d+=Math.PI*2;return d;}
+
+function step(){
+  // keyboard spin
+  var spin=0.075;
+  if(keys['arrowleft']||keys['a'])paddle.a-=spin;
+  if(keys['arrowright']||keys['d'])paddle.a+=spin;
+  // pointer aim (shortest arc)
+  if(lastInputA!==null){
+    var d=angDiff(lastInputA,paddle.a);
+    paddle.vel=d*0.35;
+    paddle.a+=paddle.vel;
+  } else { paddle.vel*=0.8; }
+
+  if(state==='play'){
+    ball.x+=ball.vx;ball.y+=ball.vy;
+    var dx=ball.x-CX,dy=ball.y-CY;
+    var dist=Math.sqrt(dx*dx+dy*dy);
+    if(dist>=R-ball.r&&dist>0){
+      var ux=dx/dist,uy=dy/dist;
+      var vr=ball.vx*ux+ball.vy*uy;
+      if(vr>0){
+        var ba=Math.atan2(dy,dx);
+        var off=angDiff(ba,paddle.a);
+        if(Math.abs(off)<=paddle.half+Math.asin(Math.min(1,ball.r/Math.max(dist,1)))){
+          // bounce: reflect radial component, add english from offset + paddle motion
+          ball.vx-=2*vr*ux;ball.vy-=2*vr*uy;
+          var tx=-uy,ty=ux;
+          var kick=off*3.2+paddle.vel*1.4;
+          ball.vx+=tx*kick;ball.vy+=ty*kick;
+          // keep speed near level speed (with slight growth)
+          var p=levelParams(level);
+          var sp=Math.sqrt(ball.vx*ball.vx+ball.vy*ball.vy)||p.speed;
+          var target=Math.min(p.speed*1.35,p.speed+returns*0.004);
+          ball.vx*=target/sp;ball.vy*=target/sp;
+          // pin ball just inside rim
+          ball.x=CX+ux*(R-ball.r-0.5);ball.y=CY+uy*(R-ball.r-0.5);
+          returns++;returnsThisLevel++;score+=1;
+          if(returnsThisLevel>=8){
+            returnsThisLevel=0;level++;score+=5;
+            applyLevel();
+            // re-serve from center on level up, keep the rally honest
+            serve();
+          }
+          hud();
+        } else if(dist>R+ball.r+6){
+          lives--;hud();
+          if(lives<=0){
+            state='over';
+            showOverlay('GAME OVER','Final score '+score+' · '+returns+' returns · reached level '+level+'. The circle wins this round.','▶ PLAY AGAIN');
+          } else {
+            state='serve';
+            showOverlay('BALL LOST','It crossed the rim where the paddle wasn\'t. '+lives+(lives===1?' life':' lives')+' left.','▶ NEXT BALL');
+          }
+        }
+      }
+    }
+  }
+}
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  // arena
+  ctx.beginPath();ctx.arc(CX,CY,R,0,Math.PI*2);
+  ctx.fillStyle='#0a0a0a';ctx.fill();
+  ctx.lineWidth=2;ctx.strokeStyle=DIM;ctx.stroke();
+  // center mark
+  ctx.beginPath();ctx.arc(CX,CY,3,0,Math.PI*2);ctx.fillStyle=DIM;ctx.fill();
+  // faint guide ring
+  ctx.beginPath();ctx.arc(CX,CY,R*0.55,0,Math.PI*2);ctx.strokeStyle='rgba(216,185,106,.14)';ctx.lineWidth=1;ctx.stroke();
+  // paddle (thick gold arc on the rim)
+  ctx.beginPath();
+  ctx.arc(CX,CY,R,paddle.a-paddle.half,paddle.a+paddle.half);
+  ctx.strokeStyle=GOLD;ctx.lineWidth=13;ctx.lineCap='round';ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(CX,CY,R,paddle.a-paddle.half,paddle.a+paddle.half);
+  ctx.strokeStyle=CREAM;ctx.lineWidth=4;ctx.stroke();
+  // ball
+  if(state!=='over'){
+    ctx.beginPath();ctx.arc(ball.x,ball.y,ball.r,0,Math.PI*2);
+    ctx.fillStyle=CREAM;ctx.fill();
+    ctx.lineWidth=2;ctx.strokeStyle=GOLD;ctx.stroke();
+  }
+  // level twist label
+  var names=['STANDARD','BIG BALL','SMALL PADDLE','SMALL + FAST BALL'];
+  ctx.fillStyle=DIM;ctx.font='700 13px system-ui,sans-serif';ctx.textAlign='center';
+  ctx.fillText('LEVEL '+level+' · '+names[(level-1)%4],CX,H-14);
+}
+function loop(){step();draw();requestAnimationFrame(loop);}
+applyLevel();hud();loop();
+document.querySelectorAll("[data-feral-date]").forEach(function(e){e.textContent=new Intl.DateTimeFormat("en-US",{timeZone:"America/Detroit",weekday:"long",month:"long",day:"numeric",year:"numeric"}).format(new Date())});
+})();
+</script>
+</main></body></html>
