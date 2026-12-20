@@ -1,0 +1,245 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>🧱 Breakout 360 | Feral Global Media</title><meta name="description" content="Breakout 360 — the opposite of Infinite Pong. All the bricks are in the center; your paddle rides the outside rim and you break in from the outside. A Feral Global Media toy."><style>
+*{box-sizing:border-box}html,body{margin:0;padding:0}
+body{background:#101010;color:#f2ead8;font-family:system-ui,sans-serif;-webkit-user-select:none;user-select:none}
+main{max-width:640px;margin:auto;padding:16px 14px 48px;text-align:center}
+.tag{letter-spacing:.15em;color:#d8b96a;font-weight:700;font-size:13px;margin:6px 0 0}
+h1{font-size:clamp(30px,8vw,52px);line-height:1;margin:8px 0 4px}
+.sub{opacity:.85;margin:4px 0 12px}
+.hud{display:flex;justify-content:space-between;gap:8px;max-width:520px;margin:0 auto 8px;font-weight:700;font-size:15px}
+.hud span{color:#d8b96a}
+.stage{position:relative;max-width:520px;margin:0 auto}
+canvas{display:block;width:100%;height:auto;background:#000;border:2px solid #d8b96a;border-radius:50%;touch-action:none}
+.overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(0,0,0,.55);border-radius:50%;padding:24px}
+.overlay h2{margin:0;font-size:clamp(22px,6vw,34px)}
+.overlay p{margin:0;opacity:.9;max-width:300px}
+.btn{display:inline-block;background:#d8b96a;color:#111;font-weight:800;padding:14px 26px;border-radius:999px;border:0;font-size:17px;cursor:pointer}
+.howto{max-width:520px;margin:14px auto 0;text-align:left;font-size:14px;line-height:1.55;background:#1c1a16;border:2px solid #d8b96a;border-radius:18px;padding:14px 18px}
+.howto b{color:#d8b96a}
+a{color:#d8b96a}
+.foot{margin-top:22px;font-size:14px}
+</style><link rel="canonical" href="https://jeffgurd888.github.io/feral-global-media/breakout-360.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="🧱 Breakout 360 | Feral Global Media">
+<meta property="og:description" content="All the bricks are in the center. Your paddle rides the outside rim. Break in from the outside.">
+<meta property="og:url" content="https://jeffgurd888.github.io/feral-global-media/breakout-360.html">
+<meta property="og:image" content="https://jeffgurd888.github.io/feral-global-media/assets/baghead-anchor-hero.webp">
+</head><body><main>
+<p class="tag">FERAL TOYS · ONE ENGINE, TWO GAMES</p>
+<h1>🧱 BREAKOUT 360</h1>
+<p class="sub">The exact opposite of Infinite Pong: <b>all the bricks are in the center</b>, and you chase the ball around the <b>outside</b>, breaking in.</p>
+<div class="hud"><div>SCORE <span id="score">0</span></div><div>BRICKS <span id="bricks">0</span></div><div>LEVEL <span id="level">1</span></div><div>LIVES <span id="lives">3</span></div></div>
+<div class="stage">
+<canvas id="game" width="520" height="520"></canvas>
+<div class="overlay" id="overlay">
+<h2 id="ovTitle">🧱 BREAKOUT 360</h2>
+<p id="ovText">Drag, move the mouse, or use ← → arrow keys to ride the paddle around the outside rim. Bounce the ball inward, smash the rings, don't let it past you. You have 3 lives.</p>
+<button class="btn" id="startBtn">▶ PLAY</button>
+</div>
+</div>
+<div class="howto">
+<p style="margin-top:0"><b>How it plays:</b> the bricks sit in concentric rings around the core. Your paddle rides the <b>outside rim, the full 360°</b>, Tempest-style. Serve the ball inward, bounce it off the bricks to break them, and chase it back around the outside when it comes out — if it crosses the rim where your paddle isn't, you lose a life. <b>Lives: 3.</b> The core itself is solid: the ball bounces off it. Score = bricks broken (10 each).</p>
+<p><b>Levels:</b> clear every brick and the rings refill <b>meaner</b> — one more ring (up to 5), a faster ball, and a slightly smaller paddle. Same engine as Infinite Pong, run in reverse: there you defend the center with nothing to break; here you attack the center from the whole sky.</p>
+<p style="margin-bottom:0"><b>Controls:</b> touch-drag or mouse to aim the paddle · ← → / A D keys to spin · tap or Space to serve.</p>
+</div>
+<p class="foot">The mirror twin: <a href="infinite-pong.html">🏓 Infinite Pong</a> — same engine, opposite game. Ball in the middle, nothing to break, just keep it alive.</p>
+<p class="feral-date" style="opacity:.75;font-size:14px">Schoolcraft, Michigan · <span data-feral-date>Today</span> · date auto-updates — never a stale page.</p>
+<p>REAL HUMANS. REAL NEWS. NO AI. EVER. · 1 🌎❤️ are You Feral?</p>
+<p><a href="./">Feral Home</a> · <a href="toys.html">All Toys</a> · <a href="infinite-pong.html">Infinite Pong</a></p>
+</main>
+<script>
+(function(){
+"use strict";
+var cv=document.getElementById('game'),ctx=cv.getContext('2d');
+var W=520,H=520,CX=260,CY=260,R=238,CORE=26;
+var GOLD='#d8b96a',CREAM='#f2ead8',DIM='#8a7f63';
+var RINGCOLORS=['#d8b96a','#57c7b8','#e05545','#7ea8e0','#b48ad8'];
+var scoreEl=document.getElementById('score'),brkEl=document.getElementById('bricks'),
+    lvlEl=document.getElementById('level'),livEl=document.getElementById('lives'),
+    overlay=document.getElementById('overlay'),ovTitle=document.getElementById('ovTitle'),
+    ovText=document.getElementById('ovText'),startBtn=document.getElementById('startBtn');
+
+var paddle={a:-Math.PI/2,half:0.42,vel:0};
+var ball={x:CX,y:CY-120,vx:0,vy:0,r:9};
+var state='ready'; // ready | play | serve | over
+var score=0,broken=0,level=1,lives=3;
+var rings=[]; // rings[i] = {rIn, rOut, segs:[bool...], n}
+var keys={},lastInputA=null;
+
+function buildRings(lv){
+  rings=[];
+  var nRings=Math.min(3+Math.floor((lv-1)/1),5);
+  if(lv===1)nRings=3;
+  var band=26, gap=6, r0=CORE+10;
+  for(var i=0;i<nRings;i++){
+    var n=8+i*2;
+    var segs=[];for(var j=0;j<n;j++)segs.push(true);
+    rings.push({rIn:r0+i*(band+gap),rOut:r0+i*(band+gap)+band,segs:segs,n:n});
+  }
+}
+function bricksLeft(){var t=0;for(var i=0;i<rings.length;i++)for(var j=0;j<rings[i].n;j++)if(rings[i].segs[j])t++;return t;}
+function ballSpeed(){return 3.0+0.35*(level-1);}
+function hud(){scoreEl.textContent=score;brkEl.textContent=broken;lvlEl.textContent=level;livEl.textContent=lives;}
+function serve(){
+  // ball starts just inside the rim at the paddle, fired inward with a random tilt
+  ball.x=CX+Math.cos(paddle.a)*(R-24);
+  ball.y=CY+Math.sin(paddle.a)*(R-24);
+  var tilt=(Math.random()*0.7-0.35);
+  var a=paddle.a+Math.PI+tilt;
+  var s=ballSpeed();
+  ball.vx=Math.cos(a)*s;ball.vy=Math.sin(a)*s;
+  state='play';
+}
+function reset(){score=0;broken=0;level=1;lives=3;paddle.half=0.42;paddle.a=-Math.PI/2;buildRings(1);hud();}
+function showOverlay(t,txt,btn){ovTitle.textContent=t;ovText.textContent=txt;startBtn.textContent=btn;overlay.style.display='flex';}
+function hideOverlay(){overlay.style.display='none';}
+
+startBtn.addEventListener('click',function(){
+  if(state==='over'||state==='ready'){reset();}
+  hideOverlay();serve();
+});
+cv.addEventListener('click',function(){
+  if(state==='ready'){reset();hideOverlay();serve();}
+  else if(state==='serve'){hideOverlay();serve();}
+  else if(state==='over'){reset();hideOverlay();serve();}
+});
+
+function pointerAngle(e){
+  var r=cv.getBoundingClientRect();
+  var x=(e.clientX-r.left)*(W/r.width), y=(e.clientY-r.top)*(H/r.height);
+  return Math.atan2(y-CY,x-CX);
+}
+var dragging=false;
+cv.addEventListener('pointerdown',function(e){dragging=true;lastInputA=pointerAngle(e);cv.setPointerCapture(e.pointerId);});
+cv.addEventListener('pointermove',function(e){if(e.pointerType==='mouse'||dragging){lastInputA=pointerAngle(e);}});
+cv.addEventListener('pointerup',function(){dragging=false;});
+cv.addEventListener('pointercancel',function(){dragging=false;});
+window.addEventListener('keydown',function(e){
+  keys[e.key.toLowerCase()]=true;
+  if(e.key===' '){e.preventDefault();
+    if(state==='ready'){reset();hideOverlay();serve();}
+    else if(state==='serve'||state==='over'){if(state==='over')reset();hideOverlay();serve();}}
+  if(['arrowleft','arrowright','arrowup','arrowdown'].indexOf(e.key.toLowerCase())>=0)e.preventDefault();
+});
+window.addEventListener('keyup',function(e){keys[e.key.toLowerCase()]=false;});
+
+function angDiff(a,b){var d=a-b;while(d>Math.PI)d-=Math.PI*2;while(d<-Math.PI)d+=Math.PI*2;return d;}
+function normAng(a){while(a<0)a+=Math.PI*2;while(a>=Math.PI*2)a-=Math.PI*2;return a;}
+
+function step(){
+  var spin=0.075;
+  if(keys['arrowleft']||keys['a'])paddle.a-=spin;
+  if(keys['arrowright']||keys['d'])paddle.a+=spin;
+  if(lastInputA!==null){
+    var d=angDiff(lastInputA,paddle.a);
+    paddle.vel=d*0.35;
+    paddle.a+=paddle.vel;
+  } else { paddle.vel*=0.8; }
+
+  if(state!=='play')return;
+  ball.x+=ball.vx;ball.y+=ball.vy;
+  var dx=ball.x-CX,dy=ball.y-CY;
+  var dist=Math.sqrt(dx*dx+dy*dy);
+  if(dist<0.001){ball.x=CX+1;dx=1;dy=0;dist=1;}
+  var ux=dx/dist,uy=dy/dist;
+  var ba=normAng(Math.atan2(dy,dx));
+  var vr=ball.vx*ux+ball.vy*uy;
+
+  // --- brick collision (annular segments) ---
+  for(var i=0;i<rings.length;i++){
+    var ring=rings[i];
+    if(dist+ball.r>=ring.rIn&&dist-ball.r<=ring.rOut){
+      var seg=Math.floor(ba/(Math.PI*2/ring.n));
+      if(seg>=ring.n)seg=ring.n-1;
+      if(ring.segs[seg]){
+        ring.segs[seg]=false;broken++;score+=10;hud();
+        // reflect radial component (bricks are radial walls from outside play)
+        if(vr!==0){ball.vx-=2*vr*ux;ball.vy-=2*vr*uy;}
+        // push ball out of the band on the side it came from
+        var target=(vr>0)?ring.rIn-ball.r-0.5:ring.rOut+ball.r+0.5;
+        ball.x=CX+ux*target;ball.y=CY+uy*target;
+        if(bricksLeft()===0){
+          level++;paddle.half=Math.max(0.30,paddle.half-0.015);
+          buildRings(level);hud();
+          state='serve';
+          showOverlay('RING CLEARED!','Level '+level+': the rings refill meaner — more rings, faster ball, smaller paddle.','▶ SERVE');
+        }
+        return;
+      }
+    }
+  }
+  // --- core bounce ---
+  if(dist-ball.r<CORE&&vr<0){
+    ball.vx-=2*vr*ux;ball.vy-=2*vr*uy;
+    ball.x=CX+ux*(CORE+ball.r+0.5);ball.y=CY+uy*(CORE+ball.r+0.5);
+    return;
+  }
+  // --- rim / paddle ---
+  if(dist>=R-ball.r&&vr>0){
+    var off=angDiff(ba,paddle.a);
+    if(Math.abs(off)<=paddle.half+Math.asin(Math.min(1,ball.r/Math.max(dist,1)))){
+      ball.vx-=2*vr*ux;ball.vy-=2*vr*uy;
+      var tx=-uy,ty=ux;
+      var kick=off*3.0+paddle.vel*1.4;
+      ball.vx+=tx*kick;ball.vy+=ty*kick;
+      var sp=Math.sqrt(ball.vx*ball.vx+ball.vy*ball.vy)||ballSpeed();
+      var target=ballSpeed();
+      ball.vx*=target/sp;ball.vy*=target/sp;
+      ball.x=CX+ux*(R-ball.r-0.5);ball.y=CY+uy*(R-ball.r-0.5);
+    } else if(dist>R+ball.r+6){
+      lives--;hud();
+      if(lives<=0){
+        state='over';
+        showOverlay('GAME OVER','Final score '+score+' · '+broken+' bricks broken · reached level '+level+'. The center holds — this time.','▶ PLAY AGAIN');
+      } else {
+        state='serve';
+        showOverlay('BALL LOST','It slipped past the rim. '+lives+(lives===1?' life':' lives')+' left.','▶ SERVE');
+      }
+    }
+  }
+}
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  ctx.beginPath();ctx.arc(CX,CY,R,0,Math.PI*2);
+  ctx.fillStyle='#0a0a0a';ctx.fill();
+  ctx.lineWidth=2;ctx.strokeStyle=DIM;ctx.stroke();
+  // bricks
+  for(var i=0;i<rings.length;i++){
+    var ring=rings[i];
+    ctx.strokeStyle=RINGCOLORS[i%RINGCOLORS.length];
+    ctx.lineWidth=ring.rOut-ring.rIn-3;
+    var mid=(ring.rIn+ring.rOut)/2;
+    for(var j=0;j<ring.n;j++){
+      if(!ring.segs[j])continue;
+      var a0=j*(Math.PI*2/ring.n)+0.035, a1=(j+1)*(Math.PI*2/ring.n)-0.035;
+      ctx.beginPath();ctx.arc(CX,CY,mid,a0,a1);ctx.stroke();
+    }
+  }
+  // core
+  ctx.beginPath();ctx.arc(CX,CY,CORE,0,Math.PI*2);
+  ctx.fillStyle='#1c1a16';ctx.fill();
+  ctx.lineWidth=2;ctx.strokeStyle=GOLD;ctx.stroke();
+  ctx.fillStyle=GOLD;ctx.font='900 17px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillText('𐤈',CX,CY+1);
+  ctx.textBaseline='alphabetic';
+  // paddle
+  ctx.beginPath();
+  ctx.arc(CX,CY,R,paddle.a-paddle.half,paddle.a+paddle.half);
+  ctx.strokeStyle=GOLD;ctx.lineWidth=13;ctx.lineCap='round';ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(CX,CY,R,paddle.a-paddle.half,paddle.a+paddle.half);
+  ctx.strokeStyle=CREAM;ctx.lineWidth=4;ctx.stroke();
+  // ball
+  if(state!=='over'){
+    ctx.beginPath();ctx.arc(ball.x,ball.y,ball.r,0,Math.PI*2);
+    ctx.fillStyle=CREAM;ctx.fill();
+    ctx.lineWidth=2;ctx.strokeStyle=GOLD;ctx.stroke();
+  }
+  ctx.fillStyle=DIM;ctx.font='700 13px system-ui,sans-serif';ctx.textAlign='center';
+  ctx.fillText('BREAK IN · '+bricksLeft()+' BRICKS LEFT',CX,H-14);
+}
+function loop(){step();draw();requestAnimationFrame(loop);}
+buildRings(1);hud();loop();
+document.querySelectorAll("[data-feral-date]").forEach(function(e){e.textContent=new Intl.DateTimeFormat("en-US",{timeZone:"America/Detroit",weekday:"long",month:"long",day:"numeric",year:"numeric"}).format(new Date())});
+})();
+</script>
+</main></body></html>
