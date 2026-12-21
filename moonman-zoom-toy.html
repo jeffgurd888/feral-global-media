@@ -1,0 +1,1360 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>MoonMan Nesting Doll Zoom</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #e9edfb;
+        --bg-deep: #d7def6;
+        --ink: #1b2140;
+        --ink-soft: rgba(27, 33, 64, 0.68);
+        --panel: rgba(255, 255, 255, 0.72);
+        --panel-line: rgba(27, 33, 64, 0.16);
+        --chip: rgba(255, 255, 255, 0.6);
+        --star: rgba(27, 33, 64, 0.35);
+        --label: rgba(27, 33, 64, 0.85);
+        --accent: #b8860b;
+        --shadow: 0 10px 34px rgba(27, 33, 64, 0.18);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #070a1c;
+          --bg-deep: #02030c;
+          --ink: #f2f0e4;
+          --ink-soft: rgba(242, 240, 228, 0.66);
+          --panel: rgba(13, 17, 40, 0.72);
+          --panel-line: rgba(242, 240, 228, 0.16);
+          --chip: rgba(13, 17, 40, 0.6);
+          --star: rgba(242, 240, 228, 0.8);
+          --label: rgba(242, 240, 228, 0.9);
+          --accent: #ffcf4d;
+          --shadow: 0 10px 34px rgba(0, 0, 0, 0.5);
+        }
+      }
+      * { box-sizing: border-box; }
+      html, body { height: 100%; }
+      body {
+        margin: 0;
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        color: var(--ink);
+        background: radial-gradient(120% 90% at 50% 38%, var(--bg) 0%, var(--bg-deep) 78%);
+        overflow: hidden;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      #stage {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100dvh;
+        display: block;
+        touch-action: none;
+        cursor: grab;
+      }
+      #stage:active { cursor: grabbing; }
+
+      .hud {
+        position: fixed;
+        top: max(env(safe-area-inset-top, 0px), 12px);
+        left: 0; right: 0;
+        padding: 6px 18px 0;
+        text-align: center;
+        pointer-events: none;
+        z-index: 3;
+      }
+      .hud .frame-tag {
+        font-size: 11px;
+        letter-spacing: 0.32em;
+        text-transform: uppercase;
+        color: var(--ink-soft);
+      }
+      .hud h1 {
+        font-family: "Unbounded", sans-serif;
+        font-weight: 800;
+        font-size: clamp(26px, 7.2vw, 54px);
+        line-height: 1.08;
+        margin: 6px 0 4px;
+        letter-spacing: 0.01em;
+        transition: color 0.45s ease;
+      }
+      .hud .denial {
+        font-size: clamp(12px, 3.4vw, 15px);
+        color: var(--ink-soft);
+        margin: 0 auto;
+        max-width: 34em;
+        min-height: 1.35em;
+      }
+      .hud .readout {
+        margin-top: 8px;
+        font-size: 11.5px;
+        letter-spacing: 0.08em;
+        color: var(--ink-soft);
+        display: flex;
+        gap: 14px;
+        justify-content: center;
+        flex-wrap: wrap;
+      }
+      .hud .readout b { color: var(--ink); font-weight: 600; }
+
+      .chips {
+        position: fixed;
+        left: 0; right: 0;
+        bottom: calc(178px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        justify-content: center;
+        padding: 0 12px;
+        z-index: 3;
+      }
+      .chip {
+        appearance: none;
+        border: 1px solid var(--panel-line);
+        background: var(--chip);
+        color: var(--ink-soft);
+        font: inherit;
+        font-size: 11.5px;
+        letter-spacing: 0.06em;
+        padding: 8px 11px;
+        min-height: 36px;
+        border-radius: 999px;
+        cursor: pointer;
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+      }
+      .chip .dot {
+        width: 8px; height: 8px; border-radius: 50%;
+        background: var(--c, #888);
+        border: 1px solid var(--panel-line);
+        flex: none;
+      }
+      .chip[aria-current="true"] {
+        color: var(--ink);
+        border-color: var(--c, var(--ink));
+        box-shadow: inset 0 0 0 1px var(--c, transparent);
+      }
+      .chip:focus-visible, .btn:focus-visible, input[type="range"]:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+
+      .controls {
+        position: fixed;
+        left: 50%;
+        transform: translateX(-50%);
+        bottom: calc(14px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        width: min(680px, calc(100vw - 20px));
+        background: var(--panel);
+        border: 1px solid var(--panel-line);
+        border-radius: 20px;
+        box-shadow: var(--shadow);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        padding: 10px 12px 9px;
+        z-index: 4;
+      }
+      .controls .row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .controls .row + .row { margin-top: 8px; }
+      .btn.draw { flex: 1 1 auto; white-space: nowrap; }
+      .btn {
+        appearance: none;
+        border: 1px solid var(--panel-line);
+        background: transparent;
+        color: var(--ink);
+        font: inherit;
+        font-size: 13px;
+        min-width: 44px;
+        min-height: 44px;
+        padding: 8px 12px;
+        border-radius: 13px;
+        cursor: pointer;
+        flex: none;
+      }
+      .btn:active { transform: translateY(1px); }
+      .btn.launch {
+        font-family: "Unbounded", sans-serif;
+        font-weight: 600;
+        font-size: 12.5px;
+        letter-spacing: 0.04em;
+        background: var(--accent);
+        border-color: transparent;
+        color: #141021;
+        padding: 8px 16px;
+      }
+      .btn[aria-pressed="true"] {
+        border-color: var(--accent);
+        box-shadow: inset 0 0 0 1px var(--accent);
+      }
+      .zoom-wrap { flex: 1 1 auto; min-width: 70px; padding: 0 2px; }
+      .zoom-wrap label {
+        display: block;
+        font-size: 10px;
+        letter-spacing: 0.24em;
+        text-transform: uppercase;
+        color: var(--ink-soft);
+        text-align: center;
+        margin-bottom: 1px;
+      }
+      input[type="range"] {
+        width: 100%;
+        min-height: 32px;
+        accent-color: var(--accent);
+        margin: 0;
+        cursor: pointer;
+      }
+      .hint-line {
+        margin-top: 7px;
+        text-align: center;
+        font-size: 11px;
+        line-height: 1.45;
+        color: var(--ink-soft);
+      }
+      .hint-line b { color: var(--ink); font-weight: 600; }
+
+      #toast {
+        position: fixed;
+        left: 50%;
+        top: 24%;
+        transform: translate(-50%, -8px);
+        background: var(--panel);
+        border: 1px solid var(--panel-line);
+        color: var(--ink);
+        border-radius: 999px;
+        padding: 10px 18px;
+        font-size: 13.5px;
+        box-shadow: var(--shadow);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.25s ease, transform 0.25s ease;
+        z-index: 5;
+        max-width: calc(100vw - 32px);
+        text-align: center;
+      }
+      #toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+      .sr-only {
+        position: absolute; width: 1px; height: 1px;
+        overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+      }
+      @media (max-width: 560px) {
+        .chips { bottom: calc(218px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+        .btn { padding: 8px 7px; min-width: 40px; font-size: 12px; }
+        .controls .row { gap: 6px; }
+        .btn.launch { padding: 8px 12px; }
+        .hud .readout { gap: 9px; font-size: 10.5px; }
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="stage" aria-label="Interactive nesting doll zoom. Drag to turn through 360 degrees, pinch or scroll to zoom through the dolls, and tap the hidden MoonMan when you find him in the crowd."></canvas>
+
+    <header class="hud">
+      <div class="frame-tag">Frame of reference</div>
+      <h1 id="layerName">Feral Global</h1>
+      <p class="denial" id="denial"></p>
+      <div class="readout" aria-hidden="true">
+        <span>DOLL <b id="roDepth">1</b></span>
+        <span>ZOOM <b id="roZoom">×1</b></span>
+        <span>YAW <b id="roYaw">0°</b></span>
+        <span>PITCH <b id="roPitch">0°</b></span>
+        <span>MOONMAN FOUND <b id="roFound">0</b></span>
+        <span>TUNNELED <b id="roTunnels">0</b></span>
+      </div>
+    </header>
+    <p class="sr-only" aria-live="polite" id="liveRegion"></p>
+
+    <nav class="chips" id="chips" aria-label="Jump to a doll"></nav>
+
+    <div id="toast" role="status"></div>
+
+    <div class="controls">
+      <div class="row">
+        <button class="btn launch" id="launchBtn" aria-pressed="false">▶ Launch zoom</button>
+        <button class="btn" id="zoomOut" aria-label="Zoom out one doll">−</button>
+        <div class="zoom-wrap">
+          <label for="zoomSlider">Zoom</label>
+          <input type="range" id="zoomSlider" min="0" max="600" step="1" value="0" />
+        </div>
+        <button class="btn" id="zoomIn" aria-label="Zoom in one doll">+</button>
+      </div>
+      <div class="row">
+        <button class="btn draw" id="drawBtn" aria-pressed="false">✎ Draw tunnel</button>
+        <button class="btn" id="clearBtn">Clear</button>
+        <button class="btn" id="spinBtn" aria-pressed="true" aria-label="Toggle slow spin">Spin</button>
+        <button class="btn" id="hintBtn">Hint</button>
+        <button class="btn" id="resetBtn" aria-label="Reset view">Reset</button>
+      </div>
+      <div class="hint-line" id="hintLine">
+        <b>Drag</b> to turn 360° · <b>pinch / scroll</b> to zoom through the dolls ·
+        tap the hidden <b>MoonMan</b> in the crowd · or <b>draw your own thermal
+        quantum tunneling path</b> through the infinity tube.
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        var LAYERS = [
+          { name: "Feral Global", color: "#ffb340", denial: "Feral Global denies any connection to the MoonMan." },
+          { name: "MoonMan",      color: "#e9e4ff", denial: "The MoonMan denies any connection to BagHead." },
+          { name: "BagHead",      color: "#e0a35e", denial: "BagHead denies any connection to Mystos." },
+          { name: "Mystos",       color: "#4fe0c8", denial: "Mystos denies Mythos. Mythos denies Mystos." },
+          { name: "Mythos",       color: "#c39bff", denial: "Mythos denies Mystos. Mystos denies Mythos." },
+          { name: "Infinity",     color: "#6ee7ff", denial: "Infinity denies nothing. It just opens again." }
+        ];
+        var N = LAYERS.length;
+        var G = 2.6; // growth per doll
+
+        var canvas = document.getElementById("stage");
+        var ctx = canvas.getContext("2d");
+        var nameEl = document.getElementById("layerName");
+        var denialEl = document.getElementById("denial");
+        var liveEl = document.getElementById("liveRegion");
+        var toastEl = document.getElementById("toast");
+        var roDepth = document.getElementById("roDepth");
+        var roZoom = document.getElementById("roZoom");
+        var roYaw = document.getElementById("roYaw");
+        var roPitch = document.getElementById("roPitch");
+        var roFound = document.getElementById("roFound");
+        var roTunnels = document.getElementById("roTunnels");
+        var drawBtn = document.getElementById("drawBtn");
+        var hintLine = document.getElementById("hintLine");
+        var slider = document.getElementById("zoomSlider");
+        var launchBtn = document.getElementById("launchBtn");
+        var spinBtn = document.getElementById("spinBtn");
+
+        var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+        var W = 0, H = 0, DPR = 1;
+        var palette = { star: "#888", label: "#888" };
+        function readPalette() {
+          var cs = getComputedStyle(document.documentElement);
+          palette.star = cs.getPropertyValue("--star").trim() || "#888";
+          palette.label = cs.getPropertyValue("--label").trim() || "#888";
+        }
+        function resize() {
+          DPR = Math.min(window.devicePixelRatio || 1, 2);
+          W = window.innerWidth; H = window.innerHeight;
+          canvas.width = Math.round(W * DPR);
+          canvas.height = Math.round(H * DPR);
+          canvas.style.width = W + "px";
+          canvas.style.height = H + "px";
+          readPalette();
+        }
+        window.addEventListener("resize", resize);
+        if (window.matchMedia) {
+          var mq = window.matchMedia("(prefers-color-scheme: dark)");
+          if (mq.addEventListener) mq.addEventListener("change", readPalette);
+        }
+        resize();
+
+        // ---------- state ----------
+        var yaw = 0.6, pitch = 0.32;
+        var velYaw = 0, velPitch = 0;
+        var D = 0;               // continuous depth; integer = doll level
+        var targetD = null;      // tween destination
+        var launching = false;
+        var launchVel = 0;
+        var spinning = !reduceMotion;
+        spinBtn.setAttribute("aria-pressed", spinning ? "true" : "false");
+        var found = 0;
+        var lastLayerIdx = -1;
+        var time = 0;
+
+        // infinity tube: user-drawn thermal quantum tunneling paths.
+        // Each stroke is stored in frame coordinates with the depth it was
+        // drawn at, then echoed into every doll — shrinking toward infinity
+        // one way, growing past you the other — so it threads the whole tube.
+        var strokes = [];
+        var currentStroke = null;
+        var drawMode = false;
+        var tunnels = 0;
+        (function starterPath() {
+          var pts = [];
+          for (var i = 0; i <= 70; i++) {
+            var t = i / 70;
+            var x = -1.55 + t * 3.1;
+            var y = Math.sin(t * Math.PI * 2.2) * 0.62 * (1 - Math.abs(t - 0.5));
+            pts.push({ x: x, y: y });
+          }
+          strokes.push({ pts: pts, d0: 0, baseAlpha: 0.55 });
+        })();
+
+        var THERMAL = [
+          [0.0, 45, 95, 255], [0.35, 155, 60, 255], [0.6, 255, 45, 120],
+          [0.82, 255, 132, 0], [1.0, 255, 242, 205]
+        ];
+        function thermalColor(heat, alpha) {
+          heat = Math.max(0, Math.min(1, heat));
+          for (var i = 1; i < THERMAL.length; i++) {
+            if (heat <= THERMAL[i][0]) {
+              var a = THERMAL[i - 1], b = THERMAL[i];
+              var f = (heat - a[0]) / (b[0] - a[0]);
+              var r = Math.round(a[1] + (b[1] - a[1]) * f);
+              var g = Math.round(a[2] + (b[2] - a[2]) * f);
+              var bl = Math.round(a[3] + (b[3] - a[3]) * f);
+              return "rgba(" + r + "," + g + "," + bl + "," + alpha + ")";
+            }
+          }
+          return "rgba(255,242,205," + alpha + ")";
+        }
+
+        // seeded rng so the crowd is stable frame to frame
+        function rng(seed) {
+          var s = seed >>> 0;
+          return function () {
+            s = (s * 1664525 + 1013904223) >>> 0;
+            return s / 4294967296;
+          };
+        }
+
+        // stars
+        var stars = [];
+        (function () {
+          var r = rng(888);
+          for (var i = 0; i < 190; i++) {
+            stars.push({ x: r(), y: r(), s: 0.5 + r() * 1.6, tw: r() * Math.PI * 2 });
+          }
+        })();
+
+        // crowd of masks on a sphere; one of them is the MoonMan
+        var crowd = [];
+        var moonIdx = 0;
+        var moonScreen = { x: -999, y: -999, front: false, r: 12 };
+        function buildCrowd(seed) {
+          var r = rng(seed);
+          crowd = [];
+          var count = 110;
+          for (var i = 0; i < count; i++) {
+            // fibonacci-ish sphere with jitter
+            var t = (i + 0.5) / count;
+            var phi = Math.acos(1 - 2 * t);
+            var theta = i * 2.399963 + (r() - 0.5) * 0.35;
+            var rad = 0.92 + r() * 0.22;
+            crowd.push({
+              x: rad * Math.sin(phi) * Math.cos(theta),
+              y: rad * Math.cos(phi) * 0.92,
+              z: rad * Math.sin(phi) * Math.sin(theta),
+              hue: Math.floor(r() * 360),
+              s: 0.8 + r() * 0.5
+            });
+          }
+          moonIdx = Math.floor(r() * count);
+        }
+        buildCrowd(20261217);
+
+        var particles = [];
+        var pulses = [];
+        function burst(x, y, color) {
+          for (var i = 0; i < 46; i++) {
+            var a = Math.random() * Math.PI * 2;
+            var v = 60 + Math.random() * 260;
+            particles.push({
+              x: x, y: y,
+              vx: Math.cos(a) * v, vy: Math.sin(a) * v - 40,
+              life: 0, ttl: 0.7 + Math.random() * 0.7,
+              color: color, s: 1.5 + Math.random() * 2.6
+            });
+          }
+          pulses.push({ x: x, y: y, r: 6, life: 0, color: color });
+        }
+
+        var toastTimer = null;
+        function toast(msg) {
+          toastEl.textContent = msg;
+          toastEl.classList.add("show");
+          if (toastTimer) clearTimeout(toastTimer);
+          toastTimer = setTimeout(function () { toastEl.classList.remove("show"); }, 2600);
+        }
+
+        // ---------- tesseract geometry ----------
+        var verts = [];
+        for (var i = 0; i < 16; i++) {
+          verts.push([
+            (i & 1) ? 1 : -1,
+            (i & 2) ? 1 : -1,
+            (i & 4) ? 1 : -1,
+            (i & 8) ? 1 : -1
+          ]);
+        }
+        var edges = [];
+        for (var a = 0; a < 16; a++) {
+          for (var b = a + 1; b < 16; b++) {
+            var diff = a ^ b;
+            if (diff && (diff & (diff - 1)) === 0) edges.push([a, b]);
+          }
+        }
+        // faces of the two cubes (w = -1 and w = +1)
+        var faces = [];
+        [0, 8].forEach(function (wBit) {
+          for (var axis = 0; axis < 3; axis++) {
+            [0, 1].forEach(function (sign) {
+              var others = [0, 1, 2].filter(function (k) { return k !== axis; });
+              var quad = [];
+              [[0, 0], [1, 0], [1, 1], [0, 1]].forEach(function (combo) {
+                var idx = wBit;
+                if (sign) idx |= (1 << axis);
+                if (combo[0]) idx |= (1 << others[0]);
+                if (combo[1]) idx |= (1 << others[1]);
+                quad.push(idx);
+              });
+              faces.push(quad);
+            });
+          }
+        });
+
+        function layerAt(level) {
+          return LAYERS[((level % N) + N) % N];
+        }
+
+        function projectLayer(level, cx, cy, unit) {
+          var rel = D - level;                       // >0: we have passed through it
+          var size = Math.pow(G, rel);
+          var u = unit * size;
+          var dir = (level % 2 === 0) ? 1 : -1;      // neighbouring frames counter-turn
+          var axw = time * 0.34 * dir + level * 0.85;   // 4D rotation XW
+          var ayw = time * 0.21 * dir + level * 0.5;    // 4D rotation YW
+          var lyaw = yaw + level * 0.16;
+          var lpitch = pitch + Math.sin(level * 1.7) * 0.05;
+          var roll = Math.sin(time * 0.12 + level) * 0.04 * dir;
+
+          var cXW = Math.cos(axw), sXW = Math.sin(axw);
+          var cYW = Math.cos(ayw), sYW = Math.sin(ayw);
+          var cY = Math.cos(lyaw), sY = Math.sin(lyaw);
+          var cP = Math.cos(lpitch), sP = Math.sin(lpitch);
+          var cR = Math.cos(roll), sR = Math.sin(roll);
+
+          var pts = [];
+          for (var i = 0; i < 16; i++) {
+            var v = verts[i];
+            var x = v[0], y = v[1], z = v[2], w = v[3];
+            // 4D rotations
+            var x1 = x * cXW - w * sXW;
+            var w1 = x * sXW + w * cXW;
+            var y1 = y * cYW - w1 * sYW;
+            var w2 = y * sYW + w1 * cYW;
+            // 4D -> 3D shadow projection
+            var s4 = 3.1 / (3.1 - w2);
+            var px = x1 * s4, py = y1 * s4, pz = z * s4;
+            // 3D orbit: yaw then pitch then roll
+            var x2 = px * cY + pz * sY;
+            var z2 = -px * sY + pz * cY;
+            var y2 = py * cP - z2 * sP;
+            var z3 = py * sP + z2 * cP;
+            var x3 = x2 * cR - y2 * sR;
+            var y3 = x2 * sR + y2 * cR;
+            // 3D -> 2D
+            var persp = 4.6 / (4.6 - z3);
+            pts.push({
+              x: cx + x3 * u * persp,
+              y: cy + y3 * u * persp,
+              z: z3,
+              inner: (i & 8) === 0
+            });
+          }
+          return { pts: pts, u: u, rel: rel };
+        }
+
+        function alphaFor(rel) {
+          // fade in from deep inside, fade out as we pass through the frame
+          var a = 1;
+          if (rel < -2.4) a = Math.max(0, 1 - (-2.4 - rel) / 1.1);
+          if (rel > 0.32) a = Math.max(0, 1 - (rel - 0.32) / 0.45);
+          return a;
+        }
+        function emblemAlpha(rel) {
+          var a = 1;
+          if (rel < -1.15) a = Math.max(0, 1 - (-1.15 - rel) / 0.7);
+          if (rel > 0.12) a = Math.max(0, 1 - (rel - 0.12) / 0.4);
+          return a;
+        }
+
+        // ---------- emblems (drawn, billboarded) ----------
+        function drawEmblem(idx, x, y, s, color, alpha) {
+          if (s < 3 || alpha <= 0.01) return;
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          ctx.strokeStyle = color;
+          ctx.fillStyle = color;
+          ctx.lineWidth = Math.max(1.2, s * 0.045);
+          ctx.lineCap = "round";
+          ctx.lineJoin = "round";
+          ctx.shadowColor = color;
+          ctx.shadowBlur = Math.min(26, s * 0.22);
+
+          if (idx === 0) {
+            // Feral Global: globe + crown
+            ctx.beginPath(); ctx.arc(x, y, s * 0.62, 0, Math.PI * 2); ctx.stroke();
+            [0.32, 0.62].forEach(function (k) {
+              ctx.beginPath(); ctx.ellipse(x, y, s * k, s * 0.62, 0, 0, Math.PI * 2); ctx.stroke();
+            });
+            [-0.32, 0, 0.32].forEach(function (k) {
+              ctx.beginPath();
+              ctx.ellipse(x, y + s * k, s * 0.62 * Math.cos(k * 1.4), s * 0.16, 0, 0, Math.PI * 2);
+              ctx.stroke();
+            });
+            var cw = s * 0.52, cy0 = y - s * 0.78;
+            ctx.beginPath();
+            ctx.moveTo(x - cw / 2, cy0);
+            ctx.lineTo(x - cw / 2, cy0 - s * 0.22);
+            ctx.lineTo(x - cw / 6, cy0 - s * 0.08);
+            ctx.lineTo(x, cy0 - s * 0.3);
+            ctx.lineTo(x + cw / 6, cy0 - s * 0.08);
+            ctx.lineTo(x + cw / 2, cy0 - s * 0.22);
+            ctx.lineTo(x + cw / 2, cy0);
+            ctx.closePath(); ctx.stroke();
+          } else if (idx === 1) {
+            // MoonMan: crescent face
+            ctx.beginPath();
+            ctx.arc(x, y, s * 0.66, Math.PI * 0.32, Math.PI * 1.68, false);
+            ctx.quadraticCurveTo(x + s * 0.34, y, x + s * 0.66 * Math.cos(Math.PI * 0.32), y + s * 0.66 * Math.sin(Math.PI * 0.32));
+            ctx.closePath(); ctx.stroke();
+            ctx.beginPath(); ctx.arc(x - s * 0.28, y - s * 0.16, Math.max(1.4, s * 0.055), 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath();
+            ctx.arc(x - s * 0.18, y + s * 0.14, s * 0.2, Math.PI * 0.15, Math.PI * 0.75);
+            ctx.stroke();
+            // little star he is looking at
+            var sx = x + s * 0.62, sy = y - s * 0.52, sr = s * 0.13;
+            ctx.beginPath();
+            for (var k = 0; k < 8; k++) {
+              var ang = k * Math.PI / 4;
+              var rr = (k % 2 === 0) ? sr : sr * 0.38;
+              var px = sx + Math.cos(ang) * rr, py = sy + Math.sin(ang) * rr;
+              if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+            }
+            ctx.closePath(); ctx.fill();
+          } else if (idx === 2) {
+            // BagHead: paper bag, crooked grin
+            var bw = s * 0.95, bh = s * 1.25, bx = x - bw / 2, by = y - bh / 2;
+            var r = s * 0.12;
+            ctx.beginPath();
+            ctx.moveTo(bx + r, by);
+            ctx.lineTo(bx + bw - r, by);
+            ctx.quadraticCurveTo(bx + bw, by, bx + bw, by + r);
+            ctx.lineTo(bx + bw, by + bh - r);
+            ctx.quadraticCurveTo(bx + bw, by + bh, bx + bw - r, by + bh);
+            ctx.lineTo(bx + r, by + bh);
+            ctx.quadraticCurveTo(bx, by + bh, bx, by + bh - r);
+            ctx.lineTo(bx, by + r);
+            ctx.quadraticCurveTo(bx, by, bx + r, by);
+            ctx.closePath(); ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(bx, by + bh * 0.16);
+            ctx.lineTo(bx + bw, by + bh * 0.16);
+            ctx.stroke();
+            // eye holes
+            [-0.2, 0.2].forEach(function (k) {
+              ctx.beginPath();
+              ctx.ellipse(x + s * k, y - s * 0.12, s * 0.085, s * 0.12, 0, 0, Math.PI * 2);
+              ctx.fill();
+            });
+            // crooked grin: higher on his left
+            ctx.beginPath();
+            ctx.moveTo(x - s * 0.3, y + s * 0.22);
+            ctx.quadraticCurveTo(x - s * 0.02, y + s * 0.5, x + s * 0.32, y + s * 0.1);
+            ctx.stroke();
+          } else if (idx === 3) {
+            // Mystos: the mask
+            ctx.beginPath();
+            ctx.moveTo(x - s * 0.62, y - s * 0.28);
+            ctx.quadraticCurveTo(x, y - s * 0.72, x + s * 0.62, y - s * 0.28);
+            ctx.quadraticCurveTo(x + s * 0.55, y + s * 0.42, x, y + s * 0.66);
+            ctx.quadraticCurveTo(x - s * 0.55, y + s * 0.42, x - s * 0.62, y - s * 0.28);
+            ctx.closePath(); ctx.stroke();
+            [-0.26, 0.26].forEach(function (k) {
+              ctx.beginPath();
+              ctx.ellipse(x + s * k, y - s * 0.08, s * 0.14, s * 0.065, k < 0 ? -0.25 : 0.25, 0, Math.PI * 2);
+              ctx.fill();
+            });
+            ctx.beginPath();
+            ctx.arc(x, y + s * 0.3, s * 0.16, Math.PI * 0.2, Math.PI * 0.8);
+            ctx.stroke();
+            // crescent on the forehead
+            ctx.beginPath();
+            ctx.arc(x, y - s * 0.42, s * 0.11, Math.PI * 0.35, Math.PI * 1.65, false);
+            ctx.quadraticCurveTo(x + s * 0.06, y - s * 0.42, x + s * 0.11 * Math.cos(Math.PI * 0.35), y - s * 0.42 + s * 0.11 * Math.sin(Math.PI * 0.35));
+            ctx.closePath(); ctx.fill();
+          } else if (idx === 4) {
+            // Mythos: the open story
+            var pw = s * 0.62, ph = s * 0.78;
+            [-1, 1].forEach(function (side) {
+              ctx.beginPath();
+              ctx.moveTo(x, y - ph * 0.42);
+              ctx.quadraticCurveTo(x + side * pw * 0.55, y - ph * 0.62, x + side * pw, y - ph * 0.42);
+              ctx.lineTo(x + side * pw, y + ph * 0.42);
+              ctx.quadraticCurveTo(x + side * pw * 0.55, y + ph * 0.22, x, y + ph * 0.42);
+              ctx.closePath(); ctx.stroke();
+              for (var ln = 0; ln < 3; ln++) {
+                var ly = y - ph * 0.18 + ln * ph * 0.2;
+                ctx.beginPath();
+                ctx.moveTo(x + side * pw * 0.16, ly);
+                ctx.quadraticCurveTo(x + side * pw * 0.55, ly - ph * 0.07, x + side * pw * 0.84, ly);
+                ctx.stroke();
+              }
+            });
+            // star rising off the page
+            var tx = x, ty = y - ph * 0.78, tr = s * 0.14;
+            ctx.beginPath();
+            for (var k2 = 0; k2 < 8; k2++) {
+              var ang2 = k2 * Math.PI / 4 - Math.PI / 2;
+              var rr2 = (k2 % 2 === 0) ? tr : tr * 0.36;
+              var qx = tx + Math.cos(ang2) * rr2, qy = ty + Math.sin(ang2) * rr2;
+              if (k2 === 0) ctx.moveTo(qx, qy); else ctx.lineTo(qx, qy);
+            }
+            ctx.closePath(); ctx.fill();
+          } else {
+            // Infinity
+            ctx.lineWidth = Math.max(1.6, s * 0.085);
+            ctx.beginPath();
+            var steps = 90;
+            for (var k3 = 0; k3 <= steps; k3++) {
+              var t = (k3 / steps) * Math.PI * 2;
+              var den = 1 + Math.sin(t) * Math.sin(t);
+              var lx = x + (s * 0.78 * Math.cos(t)) / den;
+              var ly2 = y + (s * 0.78 * Math.sin(t) * Math.cos(t)) / den;
+              if (k3 === 0) ctx.moveTo(lx, ly2); else ctx.lineTo(lx, ly2);
+            }
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        var view = { cx: 0, cy: 0, unit: 100 };
+
+        // ---------- infinity tube ----------
+        function drawTube(cx, cy, unit) {
+          // tube walls: thermal rings at every doll scale, into infinity
+          ctx.save();
+          for (var k = -1; k <= 5; k++) {
+            var frac = ((D % 1) + 1) % 1;
+            var scale = Math.pow(G, frac - k);
+            var r = unit * 0.92 * scale;
+            if (r < 4 || r > Math.max(W, H) * 0.85) continue;
+            var heat = Math.max(0, Math.min(1, 1 - k * 0.16));
+            ctx.strokeStyle = thermalColor(heat, 0.16 + 0.1 * (k === 0 ? 1 : 0));
+            ctx.lineWidth = Math.max(1, 2.2 * Math.pow(scale, 0.5));
+            ctx.setLineDash([7, 9]);
+            ctx.lineDashOffset = -time * 26 * (k % 2 === 0 ? 1 : -1);
+            ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+          }
+          ctx.setLineDash([]);
+          ctx.restore();
+
+          // the barrier at the heart of the current frame
+          ctx.save();
+          var br = unit * 0.42;
+          ctx.strokeStyle = thermalColor(0.85, drawMode ? 0.85 : 0.45);
+          ctx.lineWidth = 2;
+          ctx.setLineDash([4, 6]);
+          ctx.lineDashOffset = time * 30;
+          ctx.shadowColor = thermalColor(0.85, 0.9);
+          ctx.shadowBlur = 12;
+          ctx.beginPath(); ctx.arc(cx, cy, br, 0, Math.PI * 2); ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = thermalColor(0.8, 0.75);
+          ctx.font = "600 9.5px 'IBM Plex Mono', monospace";
+          ctx.textAlign = "center";
+          ctx.fillText("B A R R I E R", cx, cy + br + 14);
+          ctx.restore();
+
+          // drawn tunneling paths, echoed through every doll
+          strokes.forEach(function (stroke) {
+            if (stroke.pts.length < 2) return;
+            for (var echo = -1; echo <= 5; echo++) {
+              var s = Math.pow(G, D - stroke.d0 - echo);
+              if (s > 3.4 || s < 0.018) continue;
+              var alpha = stroke.baseAlpha * (echo < 0 ? 0.22 : Math.pow(0.6, echo));
+              if (s > 1.7) alpha *= Math.max(0, 1 - (s - 1.7) / 1.7);
+              if (alpha <= 0.01) continue;
+              var wCore = Math.max(0.8, 4.6 * Math.pow(s, 0.72));
+              [0, 1].forEach(function (pass) {
+                ctx.save();
+                ctx.lineCap = "round";
+                ctx.lineJoin = "round";
+                ctx.lineWidth = pass === 0 ? wCore * 3.1 : wCore;
+                if (pass === 0) { ctx.shadowColor = thermalColor(0.75, 0.8); ctx.shadowBlur = 16 * s; }
+                for (var i = 1; i < stroke.pts.length; i++) {
+                  var p1 = stroke.pts[i - 1], p2 = stroke.pts[i];
+                  var mx = (p1.x + p2.x) / 2, my = (p1.y + p2.y) / 2;
+                  var heat = Math.max(0, Math.min(1, 1.12 - Math.hypot(mx, my) / 1.45));
+                  ctx.strokeStyle = thermalColor(heat, alpha * (pass === 0 ? 0.16 : 0.95));
+                  ctx.beginPath();
+                  ctx.moveTo(cx + p1.x * unit * s, cy + p1.y * unit * s);
+                  ctx.lineTo(cx + p2.x * unit * s, cy + p2.y * unit * s);
+                  ctx.stroke();
+                }
+                ctx.restore();
+              });
+              // thermal quanta flowing along the path — they vanish inside
+              // the barrier and reappear on the far side: tunneling.
+              if (Math.abs(s - 1) < 0.62 && !reduceMotion) {
+                ctx.save();
+                for (var q = 0; q < 6; q++) {
+                  var f = (((time * 0.16 + q / 6) % 1) + 1) % 1 * (stroke.pts.length - 1);
+                  var i0 = Math.floor(f), fr = f - i0;
+                  var pa = stroke.pts[i0], pb = stroke.pts[Math.min(i0 + 1, stroke.pts.length - 1)];
+                  var qx = pa.x + (pb.x - pa.x) * fr;
+                  var qy = pa.y + (pb.y - pa.y) * fr;
+                  if (Math.hypot(qx, qy) < 0.42) continue; // inside the barrier: gone
+                  var qheat = Math.max(0, Math.min(1, 1.12 - Math.hypot(qx, qy) / 1.45));
+                  ctx.fillStyle = thermalColor(qheat, 0.95);
+                  ctx.shadowColor = thermalColor(qheat, 1);
+                  ctx.shadowBlur = 12;
+                  ctx.beginPath();
+                  ctx.arc(cx + qx * unit * s, cy + qy * unit * s, Math.max(1.6, 3.4 * s), 0, Math.PI * 2);
+                  ctx.fill();
+                }
+                ctx.restore();
+              }
+            }
+          });
+        }
+
+        // ---------- drawing ----------
+        function draw(dt) {
+          ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+          ctx.clearRect(0, 0, W, H);
+          var cx = W / 2;
+          var cy = H * 0.43;
+          var unit = Math.min(W, H) * 0.265;
+          view.cx = cx; view.cy = cy; view.unit = unit;
+
+          // stars, slight parallax with the turn
+          ctx.save();
+          ctx.fillStyle = palette.star;
+          for (var i = 0; i < stars.length; i++) {
+            var st = stars[i];
+            var sx = ((st.x + yaw * 0.012) % 1 + 1) % 1 * W;
+            var sy = ((st.y + pitch * 0.012) % 1 + 1) % 1 * H;
+            var tw = 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(time * 1.4 + st.tw));
+            ctx.globalAlpha = tw * 0.75;
+            ctx.beginPath();
+            ctx.arc(sx, sy, st.s, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+
+          // crowd (back hemisphere first, then dolls, then front crowd)
+          var crowdUnit = Math.min(W, H) * 0.44;
+          var cY = Math.cos(yaw), sY = Math.sin(yaw);
+          var cP = Math.cos(pitch), sP = Math.sin(pitch);
+          var projected = crowd.map(function (m, idx) {
+            var x2 = m.x * cY + m.z * sY;
+            var z2 = -m.x * sY + m.z * cY;
+            var y2 = m.y * cP - z2 * sP;
+            var z3 = m.y * sP + z2 * cP;
+            var persp = 3.4 / (3.4 - z3);
+            return {
+              idx: idx,
+              x: cx + x2 * crowdUnit * persp,
+              y: cy + y2 * crowdUnit * persp,
+              z: z3,
+              persp: persp,
+              hue: m.hue,
+              s: m.s
+            };
+          });
+          projected.sort(function (p, q) { return p.z - q.z; });
+
+          function drawMask(p) {
+            var front = p.z > -0.15;
+            var r = 7.5 * p.s * p.persp;
+            if (p.idx === moonIdx) {
+              moonScreen = { x: p.x, y: p.y, front: front, r: Math.max(r, 10) };
+              ctx.save();
+              ctx.globalAlpha = front ? 0.95 : 0.16;
+              ctx.strokeStyle = "#ffcf4d";
+              ctx.fillStyle = "#ffcf4d";
+              ctx.lineWidth = Math.max(1.1, r * 0.16);
+              ctx.lineCap = "round";
+              if (front) { ctx.shadowColor = "#ffcf4d"; ctx.shadowBlur = 9; }
+              ctx.beginPath();
+              ctx.arc(p.x, p.y, r, Math.PI * 0.32, Math.PI * 1.68, false);
+              ctx.quadraticCurveTo(p.x + r * 0.5, p.y, p.x + r * Math.cos(Math.PI * 0.32), p.y + r * Math.sin(Math.PI * 0.32));
+              ctx.closePath(); ctx.stroke();
+              ctx.beginPath();
+              ctx.arc(p.x - r * 0.42, p.y - r * 0.22, Math.max(0.9, r * 0.13), 0, Math.PI * 2);
+              ctx.fill();
+              ctx.restore();
+              return;
+            }
+            ctx.save();
+            ctx.globalAlpha = front ? 0.46 : 0.11;
+            ctx.strokeStyle = "hsl(" + p.hue + ", 45%, 68%)";
+            ctx.fillStyle = "hsl(" + p.hue + ", 45%, 68%)";
+            ctx.lineWidth = Math.max(0.8, r * 0.13);
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+            ctx.stroke();
+            if (r > 4.5) {
+              ctx.beginPath();
+              ctx.arc(p.x - r * 0.34, p.y - r * 0.14, Math.max(0.7, r * 0.1), 0, Math.PI * 2);
+              ctx.arc(p.x + r * 0.34, p.y - r * 0.14, Math.max(0.7, r * 0.1), 0, Math.PI * 2);
+              ctx.fill();
+              ctx.beginPath();
+              ctx.arc(p.x, p.y + r * 0.28, r * 0.34, Math.PI * 0.15, Math.PI * 0.85);
+              ctx.stroke();
+            }
+            ctx.restore();
+          }
+
+          projected.forEach(function (p) { if (p.z <= -0.15) drawMask(p); });
+
+          // nesting dolls: innermost first so outer frames pass over you
+          var base = Math.floor(D);
+          for (var level = base + 4; level >= base - 1; level--) {
+            var layer = layerAt(level);
+            var idx = ((level % N) + N) % N;
+            var proj = projectLayer(level, cx, cy, unit);
+            var alpha = alphaFor(proj.rel);
+            if (alpha <= 0.01) continue;
+            var pts = proj.pts;
+
+            // translucent faces
+            ctx.save();
+            ctx.fillStyle = layer.color;
+            faces.forEach(function (quad) {
+              ctx.globalAlpha = alpha * 0.045;
+              ctx.beginPath();
+              quad.forEach(function (vi, k) {
+                if (k === 0) ctx.moveTo(pts[vi].x, pts[vi].y);
+                else ctx.lineTo(pts[vi].x, pts[vi].y);
+              });
+              ctx.closePath(); ctx.fill();
+            });
+            ctx.restore();
+
+            // 4D shadow edges
+            ctx.save();
+            ctx.strokeStyle = layer.color;
+            ctx.lineCap = "round";
+            ctx.shadowColor = layer.color;
+            ctx.shadowBlur = 10 * alpha;
+            edges.forEach(function (e) {
+              var p1 = pts[e[0]], p2 = pts[e[1]];
+              var depthK = 0.55 + 0.45 * ((p1.z + p2.z) / 2 + 1.6) / 3.2;
+              ctx.globalAlpha = alpha * Math.min(1, depthK);
+              ctx.lineWidth = Math.max(0.8, proj.u * 0.012) * (p1.inner && p2.inner ? 0.8 : 1.15);
+              ctx.beginPath();
+              ctx.moveTo(p1.x, p1.y);
+              ctx.lineTo(p2.x, p2.y);
+              ctx.stroke();
+            });
+            // vertices
+            ctx.fillStyle = layer.color;
+            pts.forEach(function (p) {
+              ctx.globalAlpha = alpha * 0.9;
+              ctx.beginPath();
+              ctx.arc(p.x, p.y, Math.max(1.1, proj.u * 0.014), 0, Math.PI * 2);
+              ctx.fill();
+            });
+            ctx.restore();
+
+            // emblem at the heart of the doll
+            var ea = emblemAlpha(proj.rel);
+            if (ea > 0.01) {
+              drawEmblem(idx, cx, cy, proj.u * 0.52, layer.color, ea);
+              // frame label above the emblem
+              if (proj.u > 34 && Math.abs(proj.rel) < 0.6) {
+                ctx.save();
+                ctx.globalAlpha = ea * 0.85;
+                ctx.fillStyle = palette.label;
+                ctx.font = "600 " + Math.max(10, Math.min(15, proj.u * 0.075)) + "px 'IBM Plex Mono', monospace";
+                ctx.textAlign = "center";
+                ctx.fillText(layer.name.toUpperCase(), cx, cy - proj.u * 0.84);
+                ctx.restore();
+              }
+            }
+          }
+
+          // front crowd over the frames: he hides in plain sight
+          projected.forEach(function (p) { if (p.z > -0.15) drawMask(p); });
+
+          // infinity tube + your tunneling paths thread through everything
+          drawTube(cx, cy, unit);
+
+          // axes of the current frame: X red, Y blue, Z green, W gold
+          drawAxes(cx, cy);
+
+          // pulses + particles
+          pulses = pulses.filter(function (p) { return p.life < 0.8; });
+          pulses.forEach(function (p) {
+            p.life += dt;
+            p.r += dt * 320;
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, 0.8 * (1 - p.life / 0.8));
+            ctx.strokeStyle = p.color;
+            ctx.lineWidth = 2.4;
+            ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.stroke();
+            ctx.restore();
+          });
+          particles = particles.filter(function (p) { return p.life < p.ttl; });
+          particles.forEach(function (p) {
+            p.life += dt;
+            p.x += p.vx * dt; p.y += p.vy * dt;
+            p.vy += 190 * dt;
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, 1 - p.life / p.ttl);
+            ctx.fillStyle = p.color;
+            ctx.beginPath(); ctx.arc(p.x, p.y, p.s, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
+          });
+        }
+
+        function drawAxes(cx, cy) {
+          var ax = 34;
+          var ox = 52, oy = H - 238;
+          if (W < 560) { ox = 40; oy = H - 362; }
+          var axes = [
+            { v: [1, 0, 0], c: "#ff4d4d", label: "X" },
+            { v: [0, 1, 0], c: "#4d7bff", label: "Y" },
+            { v: [0, 0, 1], c: "#35d46a", label: "Z" },
+            { v: [0.55, -0.55, 0.55], c: "#ffcf4d", label: "W" }
+          ];
+          var cY = Math.cos(yaw), sY = Math.sin(yaw);
+          var cP = Math.cos(pitch), sP = Math.sin(pitch);
+          ctx.save();
+          ctx.font = "600 10px 'IBM Plex Mono', monospace";
+          ctx.textAlign = "center";
+          axes.forEach(function (a) {
+            var x2 = a.v[0] * cY + a.v[2] * sY;
+            var z2 = -a.v[0] * sY + a.v[2] * cY;
+            var y2 = a.v[1] * cP - z2 * sP;
+            var ex = ox + x2 * ax, ey = oy - y2 * ax;
+            ctx.strokeStyle = a.c;
+            ctx.fillStyle = a.c;
+            ctx.lineWidth = 1.8;
+            ctx.globalAlpha = 0.9;
+            ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ex, ey); ctx.stroke();
+            ctx.beginPath(); ctx.arc(ex, ey, 2.2, 0, Math.PI * 2); ctx.fill();
+            ctx.fillText(a.label, ex + (ex - ox) * 0.28, ey + (ey - oy) * 0.28 + 3);
+          });
+          ctx.restore();
+        }
+
+        // ---------- HUD ----------
+        var chipsEl = document.getElementById("chips");
+        var chipBtns = LAYERS.map(function (layer, idx) {
+          var b = document.createElement("button");
+          b.className = "chip";
+          b.style.setProperty("--c", layer.color);
+          b.innerHTML = '<span class="dot"></span>' + layer.name;
+          b.addEventListener("click", function () { jumpTo(idx); });
+          chipsEl.appendChild(b);
+          return b;
+        });
+
+        function fmtZoom() {
+          var z = Math.pow(G, D);
+          if (z < 1000) return "×" + (z < 10 ? z.toFixed(1) : Math.round(z));
+          return "×" + z.toExponential(1).replace("e+", "e");
+        }
+        function deg(rad) {
+          var d = Math.round(((rad * 180 / Math.PI) % 360 + 360) % 360);
+          return d + "°";
+        }
+        function updateHUD() {
+          var idx = ((Math.round(D) % N) + N) % N;
+          if (idx !== lastLayerIdx) {
+            lastLayerIdx = idx;
+            var layer = LAYERS[idx];
+            nameEl.textContent = layer.name;
+            nameEl.style.color = layer.color;
+            denialEl.textContent = layer.denial;
+            liveEl.textContent = "Now inside " + layer.name + ". " + layer.denial;
+            chipBtns.forEach(function (b, k) {
+              if (k === idx) b.setAttribute("aria-current", "true");
+              else b.removeAttribute("aria-current");
+            });
+          }
+          roDepth.textContent = String(Math.max(1, Math.floor(D) + 1));
+          roZoom.textContent = fmtZoom();
+          roYaw.textContent = deg(yaw);
+          roPitch.textContent = deg(pitch);
+          roFound.textContent = String(found);
+          roTunnels.textContent = String(tunnels);
+          if (document.activeElement !== slider) {
+            slider.value = String(Math.round((((D % N) + N) % N) * 100));
+          }
+        }
+
+        function jumpTo(idx) {
+          stopLaunch();
+          var cur = ((Math.round(D) % N) + N) % N;
+          var delta = ((idx - cur) % N + N) % N;
+          if (delta > N / 2) delta -= N;
+          if (delta === 0) delta = N; // tapping your own doll dives a full cycle
+          targetD = Math.round(D) + delta;
+        }
+
+        // ---------- controls ----------
+        function stopLaunch() {
+          if (!launching) return;
+          launching = false;
+          launchBtn.setAttribute("aria-pressed", "false");
+          launchBtn.textContent = "▶ Launch zoom";
+        }
+        launchBtn.addEventListener("click", function () {
+          if (launching) { stopLaunch(); return; }
+          launching = true;
+          targetD = null;
+          launchVel = 0;
+          launchBtn.setAttribute("aria-pressed", "true");
+          launchBtn.textContent = "■ Stop";
+          toast("Launch zoom — through the dolls, into infinity.");
+        });
+        document.getElementById("zoomIn").addEventListener("click", function () {
+          stopLaunch();
+          targetD = Math.floor(D + 0.001) + 1;
+        });
+        document.getElementById("zoomOut").addEventListener("click", function () {
+          stopLaunch();
+          targetD = Math.max(0, Math.ceil(D - 0.001) - 1);
+        });
+        function setDrawMode(on) {
+          drawMode = on;
+          drawBtn.setAttribute("aria-pressed", on ? "true" : "false");
+          drawBtn.textContent = on ? "✎ Drawing…" : "✎ Draw tunnel";
+          canvas.style.cursor = on ? "crosshair" : "";
+          hintLine.innerHTML = on
+            ? "<b>Draw</b> your thermal quantum tunneling path across the tube — " +
+              "cross the <b>barrier</b> at the heart. Cold blue far out, white-hot at the core. " +
+              "Then launch zoom and watch it thread every doll."
+            : "<b>Drag</b> to turn 360° · <b>pinch / scroll</b> to zoom through the dolls · " +
+              "tap the hidden <b>MoonMan</b> in the crowd · or <b>draw your own thermal " +
+              "quantum tunneling path</b> through the infinity tube.";
+          if (on) toast("Draw your tunneling path — through the barrier, into infinity.");
+        }
+        drawBtn.addEventListener("click", function () { setDrawMode(!drawMode); });
+        document.getElementById("clearBtn").addEventListener("click", function () {
+          strokes = [];
+          currentStroke = null;
+          toast("Tube cleared. Draw a new path.");
+        });
+        spinBtn.addEventListener("click", function () {
+          spinning = !spinning;
+          spinBtn.setAttribute("aria-pressed", spinning ? "true" : "false");
+        });
+        document.getElementById("resetBtn").addEventListener("click", function () {
+          stopLaunch();
+          targetD = 0;
+          yaw = 0.6; pitch = 0.32; velYaw = 0; velPitch = 0;
+          toast("Back outside the first doll.");
+        });
+        document.getElementById("hintBtn").addEventListener("click", function () {
+          if (moonScreen.front) {
+            pulses.push({ x: moonScreen.x, y: moonScreen.y, r: 8, life: 0, color: "#ffcf4d" });
+            pulses.push({ x: moonScreen.x, y: moonScreen.y, r: 2, life: -0.18, color: "#ffcf4d" });
+            toast("There — gold crescent, in the crowd. Tap him.");
+          } else {
+            toast("He's on the far side of the 360°. Keep turning.");
+          }
+        });
+        slider.addEventListener("input", function () {
+          stopLaunch();
+          var p = Number(slider.value) / 100;              // position in the 6-doll cycle
+          var cur = ((D % N) + N) % N;
+          var delta = ((p - cur) % N + N) % N;
+          if (delta > N / 2) delta -= N;
+          targetD = D + delta;
+        });
+
+        window.addEventListener("keydown", function (e) {
+          var step = 0.16;
+          if (e.key === "ArrowLeft") { yaw -= step; e.preventDefault(); }
+          else if (e.key === "ArrowRight") { yaw += step; e.preventDefault(); }
+          else if (e.key === "ArrowUp") { pitch = Math.max(-1.45, pitch - step); e.preventDefault(); }
+          else if (e.key === "ArrowDown") { pitch = Math.min(1.45, pitch + step); e.preventDefault(); }
+          else if (e.key === "+" || e.key === "=") { stopLaunch(); targetD = Math.floor(D + 0.001) + 1; }
+          else if (e.key === "-" || e.key === "_") { stopLaunch(); targetD = Math.max(0, Math.ceil(D - 0.001) - 1); }
+          else if (e.key === "d" || e.key === "D") { setDrawMode(!drawMode); }
+        });
+
+        // ---------- pointer: drag to turn, pinch / wheel to zoom, tap to find ----------
+        var pointers = new Map();
+        var dragStart = null;
+        var pinchDist = 0;
+        var moved = 0;
+        var downAt = 0;
+
+        canvas.addEventListener("pointerdown", function (e) {
+          canvas.setPointerCapture(e.pointerId);
+          pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+          if (pointers.size === 1) {
+            dragStart = { x: e.clientX, y: e.clientY };
+            moved = 0;
+            downAt = performance.now();
+            velYaw = 0; velPitch = 0;
+            if (drawMode) {
+              stopLaunch();
+              targetD = null;
+              currentStroke = {
+                pts: [{ x: (e.clientX - view.cx) / view.unit, y: (e.clientY - view.cy) / view.unit }],
+                d0: D,
+                baseAlpha: 1
+              };
+              strokes.push(currentStroke);
+              if (strokes.length > 14) strokes.shift();
+            }
+          } else if (pointers.size === 2) {
+            var pts = Array.from(pointers.values());
+            pinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+            stopLaunch();
+            targetD = null;
+          }
+        });
+        canvas.addEventListener("pointermove", function (e) {
+          if (!pointers.has(e.pointerId)) return;
+          var prev = pointers.get(e.pointerId);
+          pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+          if (pointers.size === 2) {
+            var pts = Array.from(pointers.values());
+            var d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+            if (pinchDist > 0) {
+              D = Math.max(0, D + Math.log(d / pinchDist) / Math.log(G));
+            }
+            pinchDist = d;
+            moved += 10;
+            return;
+          }
+          if (pointers.size === 1 && dragStart) {
+            var dx = e.clientX - prev.x;
+            var dy = e.clientY - prev.y;
+            moved += Math.abs(dx) + Math.abs(dy);
+            if (drawMode && currentStroke) {
+              var np = { x: (e.clientX - view.cx) / view.unit, y: (e.clientY - view.cy) / view.unit };
+              var lastPt = currentStroke.pts[currentStroke.pts.length - 1];
+              if (Math.hypot(np.x - lastPt.x, np.y - lastPt.y) > 0.018) {
+                currentStroke.pts.push(np);
+              }
+              return;
+            }
+            if (moved > 6) stopLaunch();
+            var k = 0.0075;
+            yaw += dx * k;
+            pitch = Math.max(-1.45, Math.min(1.45, pitch + dy * k));
+            velYaw = dx * k * 60;
+            velPitch = dy * k * 60;
+          }
+        });
+        function endPointer(e) {
+          var wasTap = !drawMode && pointers.size === 1 && moved < 8 && performance.now() - downAt < 450;
+          pointers.delete(e.pointerId);
+          if (pointers.size < 2) pinchDist = 0;
+          if (pointers.size === 0) dragStart = null;
+          if (drawMode && currentStroke && pointers.size === 0) {
+            var stroke = currentStroke;
+            currentStroke = null;
+            if (stroke.pts.length < 3) {
+              strokes = strokes.filter(function (s) { return s !== stroke; });
+            } else {
+              var minDist = Infinity;
+              stroke.pts.forEach(function (p) {
+                minDist = Math.min(minDist, Math.hypot(p.x, p.y));
+              });
+              var first = stroke.pts[0], lastP = stroke.pts[stroke.pts.length - 1];
+              var crossed = minDist < 0.42 &&
+                Math.hypot(first.x, first.y) > 0.42 &&
+                Math.hypot(lastP.x, lastP.y) > 0.42;
+              if (crossed) {
+                tunnels++;
+                burst(view.cx, view.cy, "#ff8c00");
+                toast("Tunneled the barrier — hot core to cold far side. Launch zoom to ride it in.");
+              } else {
+                toast("Path drawn. Cross the barrier ring to tunnel through.");
+              }
+            }
+          }
+          if (wasTap) handleTap(e.clientX, e.clientY);
+        }
+        canvas.addEventListener("pointerup", endPointer);
+        canvas.addEventListener("pointercancel", endPointer);
+
+        canvas.addEventListener("wheel", function (e) {
+          e.preventDefault();
+          stopLaunch();
+          targetD = null;
+          D = Math.max(0, D - e.deltaY * 0.0016);
+        }, { passive: false });
+
+        function handleTap(x, y) {
+          var dist = Math.hypot(x - moonScreen.x, y - moonScreen.y);
+          if (moonScreen.front && dist <= Math.max(42, moonScreen.r * 2.4)) {
+            found++;
+            burst(moonScreen.x, moonScreen.y, "#ffcf4d");
+            var lines = [
+              "Found him. He denies everything.",
+              "That's the MoonMan. He was never here.",
+              "Got him — and he opens into another doll.",
+              "Found. Officially, no connection."
+            ];
+            toast(lines[(found - 1) % lines.length]);
+            buildCrowd(20261217 + found * 7919);
+          } else {
+            pulses.push({ x: x, y: y, r: 4, life: 0, color: palette.label });
+            toast(moonScreen.front ? "Not him. He denies it." : "Not him — he's around the back. Turn the 360°.");
+          }
+        }
+
+        // ---------- main loop ----------
+        var last = performance.now();
+        function frame(now) {
+          requestAnimationFrame(frame);
+          var dt = Math.max(0, Math.min(0.05, (now - last) / 1000));
+          last = now;
+          time += dt;
+
+          if (launching) {
+            launchVel = Math.min(0.62, launchVel + dt * 0.5);
+            D += launchVel * dt;
+            yaw += dt * 0.22;
+            pitch += Math.sin(time * 0.5) * dt * 0.05;
+          } else if (targetD !== null) {
+            var diff = targetD - D;
+            D += diff * Math.min(1, dt * 3.4);
+            if (Math.abs(diff) < 0.002) { D = targetD; targetD = null; }
+          }
+          if (D < 0) D = 0;
+
+          if (pointers.size === 0) {
+            if (Math.abs(velYaw) > 0.001 || Math.abs(velPitch) > 0.001) {
+              yaw += velYaw * dt;
+              pitch = Math.max(-1.45, Math.min(1.45, pitch + velPitch * dt));
+              var decay = Math.pow(0.06, dt);
+              velYaw *= decay; velPitch *= decay;
+            } else if (spinning && !launching && !drawMode) {
+              yaw += dt * 0.14;
+              pitch += Math.sin(time * 0.35) * dt * 0.02;
+              pitch = Math.max(-1.2, Math.min(1.2, pitch));
+            }
+          }
+
+          draw(dt);
+          updateHUD();
+        }
+        requestAnimationFrame(frame);
+        setTimeout(function () {
+          toast("Zoom in. Every doll denies the next one down.");
+        }, 600);
+      })();
+    </script>
+  </body>
+</html>
