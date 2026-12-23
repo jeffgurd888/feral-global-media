@@ -1,0 +1,159 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>🌀 Inside vs Outside | Feral Global Media</title><meta name="description" content="Two players, one circle, multiball. The Invader breaks in; the Keeper pushes back."><style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{background:radial-gradient(900px 900px at 50% 50%,#2a155c,#07061a);color:#fff;font-family:ui-rounded,system-ui,sans-serif;-webkit-user-select:none;user-select:none}
+main{display:flex;flex-direction:column;height:100vh;height:100dvh;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.pad{flex:1;min-height:110px;touch-action:none;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:8px;gap:6px;border:2px solid}
+#top{transform:rotate(180deg);border-color:#3df5ff;background:rgba(61,245,255,.1)}
+#bot{border-color:#ff4fd8;background:rgba(255,79,216,.1)}
+.who{font-weight:900;font-size:16px}.hint{font-size:13px;opacity:.75}
+.pow{width:min(280px,90%);min-height:44px;border-radius:999px;border:0;font-weight:900;font-size:16px;background:#ffe14d;color:#160d38;touch-action:none}
+.pow:disabled{background:rgba(255,255,255,.15);color:#fff}
+.mid{position:relative;width:min(100vw,calc(100dvh - 240px));aspect-ratio:1;align-self:center;flex:none}
+canvas{width:100%;height:100%;display:block}
+.overlay{position:absolute;inset:4%;border-radius:50%;background:rgba(10,6,32,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;padding:28px}
+.overlay h1{font-size:clamp(20px,6vw,32px)}.overlay p{font-size:clamp(12px,3.6vw,16px);max-width:300px}
+.go{border:0;border-radius:999px;padding:12px 28px;font-weight:900;font-size:18px;color:#160d38;background:linear-gradient(90deg,#ffe14d,#ff4fd8)}
+.home{color:#3df5ff;font-size:13px}
+</style></head><body><main>
+<div class="pad" id="top"></div>
+<div class="mid"><canvas id="game" width="520" height="520"></canvas>
+<div class="overlay" id="ov"><h1 id="t">🌀 INSIDE vs OUTSIDE</h1><p id="p">Lay the phone flat. Slide on your own end to spin your paddle.<br>OUTSIDE cracks the core 12 times. INSIDE gets 9 balls past the rim.<br>Win 2 rounds. Sides swap each round.</p><button class="go" id="go">▶ FIGHT</button><a class="home" href="./">Feral Home</a></div></div>
+<div class="pad" id="bot"></div>
+</main><script>
+(function(){
+"use strict";
+var cv=document.getElementById('game'),ctx=cv.getContext('2d');
+var C=260,R=238,CORE=26,S=130,GOAL=9,FULL=6,MAXB=5,TAU=Math.PI*2;
+var COL=['#ff4fd8','#3df5ff'],NAME=['PINK','BLUE'];
+var out,inn,balls,rings,sparks=[],hp,goals,tick,round=1,wins=[0,0],playing=false,outPlayer=0,done=false;
+var keys={},AC=null;
+function beep(f,d){try{if(!AC)return;var o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.1,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d);}catch(e){}}
+function diff(a,b){var d=(a-b)%TAU;if(d>Math.PI)d-=TAU;if(d<-Math.PI)d+=TAU;return d;}
+// players: 0 = pink (bottom end), 1 = blue (top end)
+var pads=[document.getElementById('bot'),document.getElementById('top')];
+var ui=pads.map(function(el,i){
+  el.innerHTML='<div class="who"></div><div class="hint">⟵ slide here to spin ⟶</div><button class="pow" disabled></button>';
+  var last={};
+  el.addEventListener('pointerdown',function(e){if(e.target.tagName==='BUTTON')return;last[e.pointerId]=e.clientX;el.setPointerCapture(e.pointerId);});
+  el.addEventListener('pointermove',function(e){
+    if(!(e.pointerId in last)||!playing)return;
+    var dx=(e.clientX-last[e.pointerId])*(i?-1:1);last[e.pointerId]=e.clientX;
+    role(i).a+=dx*0.016;
+  });
+  function end(e){delete last[e.pointerId];}
+  el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);
+  var b=el.querySelector('button');b.addEventListener('pointerdown',function(e){e.preventDefault();fire(i);});
+  return {who:el.querySelector('.who'),btn:b};
+});
+function role(i){return i===outPlayer?out:inn;}
+function hud(){
+  ui.forEach(function(u,i){
+    var r=role(i),isOut=r===out;
+    u.who.textContent=NAME[i]+' · '+(isOut?'OUTSIDE · core '+hp+' left':'INSIDE · goals '+goals+'/'+GOAL)+' · rounds '+wins[i];
+    u.btn.disabled=r.charge<FULL;
+    u.btn.textContent=(isOut?'🔥 FIREBALL':'🧱 REBUILD')+(r.charge<FULL?' '+r.charge+'/'+FULL:' READY!');
+  });
+}
+function fire(i){
+  var r=role(i);if(!playing||r.charge<FULL)return;
+  if(r===out){var b=balls.filter(function(q){return !q.fire;})[0];if(!b)return;b.fire=true;}
+  else{var n=6;rings.forEach(function(g){g.seg.forEach(function(v,j){if(!v&&n>0){g.seg[j]=1;n--;}});});}
+  r.charge=0;beep(880,.3);hud();
+}
+function spawn(){
+  var a=out.a+(Math.random()-.5)*.3,d=R-22,t=a+Math.PI+(Math.random()-.5)*.5;
+  return {x:C+Math.cos(a)*d,y:C+Math.sin(a)*d,vx:Math.cos(t)*2.6,vy:Math.sin(t)*2.6,wait:45,fire:false};
+}
+function setup(){
+  outPlayer=(round-1)%2;
+  out={a:outPlayer?-Math.PI/2:Math.PI/2,half:.4,charge:0};
+  inn={a:outPlayer?Math.PI/2:-Math.PI/2,half:.48,charge:0};
+  rings=[{r0:40,r1:62,n:8},{r0:70,r1:92,n:12}];
+  rings.forEach(function(g){g.seg=[];for(var j=0;j<g.n;j++)g.seg.push(1);});
+  hp=12;goals=0;tick=0;sparks=[];balls=[spawn(),spawn()];balls[1].wait=100;hud();
+}
+function burst(x,y,c){for(var i=0;i<12;i++){var a=Math.random()*TAU,s=1+Math.random()*3;sparks.push({x:x,y:y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:1,c:c});}}
+function end(winner){
+  playing=false;wins[winner]++;hud();
+  done=wins[winner]>=2;
+  document.getElementById('t').textContent=NAME[winner]+(done?' WINS THE WAR!':' TAKES THE ROUND!');
+  document.getElementById('t').style.color=COL[winner];
+  document.getElementById('p').textContent=done?'Final rounds: Pink '+wins[0]+', Blue '+wins[1]+'.':'Swap jobs! '+NAME[round%2]+' is now OUTSIDE.';
+  document.getElementById('go').textContent=done?'↻ REMATCH':'▶ NEXT ROUND';
+  setTimeout(function(){document.getElementById('ov').style.display='flex';},600);
+}
+function bounce(b,ux,uy){var v=b.vx*ux+b.vy*uy;b.vx-=2*v*ux;b.vy-=2*v*uy;}
+// returns false when the ball is used up
+function move(b){
+  if(b.wait>0){b.wait--;return true;}
+  var px=b.x-C,py=b.y-C,pd=Math.hypot(px,py);
+  b.x+=b.vx;b.y+=b.vy;
+  var dx=b.x-C,dy=b.y-C,d=Math.hypot(dx,dy)||1,ux=dx/d,uy=dy/d,a=Math.atan2(dy,dx),vr=b.vx*ux+b.vy*uy;
+  // core
+  if(d<CORE+8){hp-=b.fire?2:1;hp=Math.max(0,hp);burst(b.x,b.y,'#ffe14d');beep(520,.2);hud();return false;}
+  // inside shield, solid from both sides
+  if(!b.fire&&(pd-S)*(d-S)<=0&&pd!==d&&Math.abs(diff(a,inn.a))<=inn.half+.05){
+    var side=pd>S?1:-1;bounce(b,ux,uy);b.x=C+ux*(S+side*3);b.y=C+uy*(S+side*3);
+    inn.charge=Math.min(FULL,inn.charge+1);burst(b.x,b.y,'#3df5ff');beep(300,.08);hud();return true;
+  }
+  // bricks
+  for(var i=0;i<rings.length;i++){
+    var g=rings[i];if(d+8<g.r0||d-8>g.r1)continue;
+    var j=Math.floor(((a%TAU+TAU)%TAU)/(TAU/g.n))%g.n;
+    if(!g.seg[j])continue;
+    g.seg[j]=0;burst(b.x,b.y,'#7dff6b');beep(420,.07);
+    if(!b.fire){bounce(b,ux,uy);var to=vr>0?g.r0-9:g.r1+9;b.x=C+ux*to;b.y=C+uy*to;}
+    return true;
+  }
+  // rim
+  if(d>=R-8&&vr>0){
+    var off=diff(a,out.a);
+    if(Math.abs(off)<=out.half+.05){
+      // aim back inward; where it hits the paddle sets the angle
+      var t=Math.max(-.5,Math.min(.5,off*1.2+(Math.random()-.5)*.08)),sp=Math.min(3.6,2.6+tick/5400),rd=-Math.sqrt(1-t*t);
+      b.vx=(rd*ux-t*uy)*sp;b.vy=(rd*uy+t*ux)*sp;b.x=C+ux*(R-9);b.y=C+uy*(R-9);b.fire=false;
+      out.charge=Math.min(FULL,out.charge+1);beep(220,.08);hud();
+    } else if(d>R+12){goals++;burst(b.x,b.y,'#ff4f4f');beep(120,.3);hud();return false;}
+  }
+  return true;
+}
+function step(){
+  for(var i=sparks.length-1;i>=0;i--){var s=sparks[i];s.x+=s.vx;s.y+=s.vy;s.l-=.04;if(s.l<=0)sparks.splice(i,1);}
+  if(!playing)return;
+  if(keys.a)role(0).a-=.07;if(keys.d)role(0).a+=.07;
+  if(keys.arrowleft)role(1).a-=.07;if(keys.arrowright)role(1).a+=.07;
+  tick++;
+  var want=Math.min(MAXB,2+Math.floor(tick/600)); // one more ball every 10 seconds
+  for(var k=balls.length-1;k>=0;k--)if(!move(balls[k]))balls.splice(k,1);
+  if(hp<=0){end(outPlayer);return;}
+  if(goals>=GOAL){end(1-outPlayer);return;}
+  if(balls.length<want)balls.push(spawn());
+}
+function arc(r,a0,a1,c,w){ctx.beginPath();ctx.arc(C,C,r,a0,a1);ctx.strokeStyle=ctx.shadowColor=c;ctx.lineWidth=w;ctx.shadowBlur=12;ctx.stroke();ctx.shadowBlur=0;}
+function dot(x,y,r,c){ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fillStyle=ctx.shadowColor=c;ctx.shadowBlur=14;ctx.fill();ctx.shadowBlur=0;}
+function draw(){
+  ctx.clearRect(0,0,520,520);
+  dot(C,C,R,'#0b0824');arc(R,0,TAU,'#6c5fc0',2);arc(S,0,TAU,'rgba(61,245,255,.18)',1);
+  rings.forEach(function(g,i){for(var j=0;j<g.n;j++)if(g.seg[j])arc((g.r0+g.r1)/2,j*TAU/g.n+.04,(j+1)*TAU/g.n-.04,i?'#7dff6b':'#ffe14d',g.r1-g.r0-3);});
+  dot(C,C,CORE,'#3a1f66');ctx.fillStyle='#fff';ctx.font='900 24px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(hp,C,C);
+  ctx.lineCap='butt';
+  arc(R,out.a-out.half,out.a+out.half,COL[outPlayer],14);
+  arc(S,inn.a-inn.half,inn.a+inn.half,COL[1-outPlayer],11);
+  balls.forEach(function(b){ctx.globalAlpha=b.wait>0?.4:1;dot(b.x,b.y,b.fire?11:8,b.fire?'#ff8a1f':'#fff');});
+  sparks.forEach(function(s){ctx.globalAlpha=Math.max(0,s.l);ctx.fillStyle=s.c;ctx.fillRect(s.x-2,s.y-2,4,4);});
+  ctx.globalAlpha=1;
+}
+var last=0,acc=0;
+function loop(t){if(t!==undefined){acc+=last?Math.min(100,t-last):0;last=t;while(acc>=1000/60){step();acc-=1000/60;}}draw();requestAnimationFrame(loop);}
+document.getElementById('go').addEventListener('click',function(){
+  try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume();}catch(e){}
+  if(done){wins=[0,0];round=1;done=false;}else if(wins[0]+wins[1]>0)round++;
+  document.getElementById('ov').style.display='none';document.getElementById('t').style.color='';
+  setup();playing=true;
+});
+window.addEventListener('keydown',function(e){var k=e.key.toLowerCase();keys[k]=true;if(k==='w')fire(0);if(k==='arrowup')fire(1);if(k.indexOf('arrow')===0)e.preventDefault();});
+window.addEventListener('keyup',function(e){keys[e.key.toLowerCase()]=false;});
+setup();loop();
+})();
+</script></body></html>
