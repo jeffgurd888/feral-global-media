@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Feral Resort Map — Feral Global Media</title>
+<meta name="description" content="The Feral Resort Map: one property, one front door. The lobby is our store front, where Feral conversation lives. Toys, papers and topics are the central buffet — free to everyone. One common bond: unity.">
+<link rel="canonical" href="https://jeffgurd888.github.io/feral-global-media/resort.html">
+<meta name="robots" content="index,follow">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Feral Global Media">
+<meta property="og:title" content="The Feral Resort Map — Feral Global Media">
+<meta property="og:description" content="The lobby is our store front. Toys, papers and topics are the central buffet. One common bond: unity. 1 🌎❤️">
+<meta property="og:url" content="https://jeffgurd888.github.io/feral-global-media/resort.html">
+<meta property="og:image" content="https://jeffgurd888.github.io/feral-global-media/assets/feral-poster-wide.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The Feral Resort Map — Feral Global Media">
+<meta name="twitter:description" content="One property, one front door, one common bond — unity.">
+<meta name="twitter:image" content="https://jeffgurd888.github.io/feral-global-media/assets/feral-poster-wide.jpg">
+<style>
+  :root{
+    --bg:#06060a; --bg2:#0b0b14; --panel:#10101c; --panel2:#151527;
+    --line:#262640; --ink:#f2f2f8; --muted:#a7a7c2;
+    --acid:#b6ff2e; --acid-dim:#9be15d; --pink:#ff2e88; --red:#ff2222; --gold:#ffb340; --teal:#2ee6c8;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  html,body{overflow-x:clip;max-width:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased}
+  a{color:var(--acid-dim)} a:hover{color:var(--acid)}
+  img{max-width:100%}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 18px}
+
+  header.mast{border-bottom:3px solid var(--acid);background:
+    radial-gradient(900px 300px at 85% -80px, rgba(255,46,136,.20), transparent 60%),
+    radial-gradient(700px 260px at 8% -60px, rgba(182,255,46,.13), transparent 60%), var(--bg2)}
+  .dateline{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;
+    padding:10px 0 0;font-size:12.5px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+  .dateline b{color:var(--ink)}
+  .wordmark{display:flex;align-items:center;gap:18px;padding:14px 0 6px;flex-wrap:wrap}
+  .wordmark img{width:74px;height:74px;border-radius:50%;object-fit:cover;border:2px solid var(--acid);
+    box-shadow:0 0 22px rgba(182,255,46,.35)}
+  .wordmark h1{margin:0;font-size:clamp(34px,6vw,60px);line-height:.92;letter-spacing:-.02em;font-weight:900}
+  .wordmark h1 .fm{color:var(--acid);text-shadow:0 0 26px rgba(182,255,46,.45)}
+  .wordmark h1 .gm{color:var(--pink)}
+  .wordmark .slogan{font-size:clamp(14px,2vw,18px);color:var(--gold);font-weight:700;letter-spacing:.05em;margin-top:4px}
+  nav.desks{display:flex;flex-wrap:wrap;gap:2px;padding:10px 0 14px}
+  nav.desks a{color:var(--ink);text-decoration:none;font-weight:800;font-size:13.5px;letter-spacing:.07em;
+    text-transform:uppercase;padding:8px 13px;border:1px solid transparent;border-radius:8px}
+  nav.desks a:hover{border-color:var(--line);background:var(--panel);color:var(--acid)}
+  nav.desks a.hot{color:var(--pink)}
+
+  .kicker{font-size:12px;font-weight:900;letter-spacing:.13em;text-transform:uppercase;color:var(--pink)}
+  .cta{display:inline-block;background:var(--acid);color:#0a0f02;font-weight:900;text-decoration:none;
+    padding:11px 18px;border-radius:10px;font-size:14.5px;letter-spacing:.02em;margin-top:4px}
+  .cta:hover{background:#cfff6b;color:#0a0f02}
+  .cta.ghost{background:transparent;color:var(--acid);border:1px solid var(--acid);margin-left:8px}
+  .cta.pink{background:var(--pink);color:#fff}
+  .cta.pink:hover{background:#ff5aa5;color:#fff}
+
+  /* ── Hero ── */
+  .hero{margin:22px 0;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--panel)}
+  .hero-art{position:relative;min-height:260px}
+  .hero-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 30%}
+  .hero-art .livebug{position:absolute;top:14px;left:14px;background:var(--red);color:#fff;font-weight:900;
+    font-size:12px;letter-spacing:.12em;padding:6px 11px;border-radius:6px}
+  .hero-body{padding:24px 26px}
+  .hero-body h2{font-size:clamp(28px,4.4vw,48px);line-height:1.02;margin:8px 0 10px;letter-spacing:-.01em}
+  .hero-body p{color:var(--muted);line-height:1.55;font-size:16px;margin:0 0 12px;max-width:820px}
+  .hero-body p b{color:var(--ink)}
+
+  /* ── The Map ── */
+  section.desk{margin:34px 0}
+  .desk-head{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--line);
+    padding-bottom:8px;margin-bottom:16px;flex-wrap:wrap}
+  .desk-head h2{margin:0;font-size:clamp(23px,3vw,32px);letter-spacing:-.01em;font-weight:900;text-transform:uppercase}
+  .desk-head .stage{color:var(--muted);font-size:13.5px}
+  .chip{font-size:11px;font-weight:900;letter-spacing:.1em;padding:4px 9px;border-radius:999px;text-transform:uppercase}
+  .chip.local{background:#12300a;color:var(--acid)}
+  .chip.regional{background:#3a0f2a;color:#ff7ab8}
+  .chip.national{background:#0d2f3a;color:var(--teal)}
+  .chip.global{background:#2e1a4d;color:#c4a6ff}
+  .chip.gold{border:1px solid var(--gold);color:var(--gold);background:transparent}
+  .mapboard{border:2px dashed #3d3d63;border-radius:18px;padding:18px;background:
+    radial-gradient(700px 260px at 50% 0, rgba(182,255,46,.07), transparent 60%), var(--bg2)}
+  .maprow{display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:14px;align-items:stretch}
+  .zone{border-radius:14px;padding:16px 18px;border:1px solid var(--line);background:var(--panel)}
+  .zone h3{margin:0 0 6px;font-size:19px;line-height:1.15}
+  .zone p{margin:0;color:var(--muted);font-size:14px;line-height:1.5}
+  .zone .k{font-size:11.5px;font-weight:900;letter-spacing:.11em;text-transform:uppercase;margin-bottom:7px}
+  .zone.lobby{border:2px solid var(--acid);background:linear-gradient(180deg,#131a08,#0d0d18)}
+  .zone.lobby .k{color:var(--acid)}
+  .zone.buffet{border:2px solid var(--gold);background:linear-gradient(180deg,#1a1406,#0d0d18)}
+  .zone.buffet .k{color:var(--gold)}
+  .zone.wing .k{color:var(--pink)}
+  .zone.road{border:2px solid var(--pink);background:linear-gradient(180deg,#1c0716,#0d0d18)}
+  .zone.road .k{color:var(--pink)}
+  .maparrow{text-align:center;font-size:22px;color:var(--muted);padding:2px 0}
+  @media(max-width:900px){.maprow{grid-template-columns:1fr}}
+
+  /* ── Cards ── */
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .grid.two{grid-template-columns:repeat(2,1fr)}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column}
+  .card:hover{border-color:#3a3a5e}
+  .card .k{font-size:11.5px;font-weight:900;letter-spacing:.11em;text-transform:uppercase;color:var(--pink);margin-bottom:7px}
+  .card h3{margin:0 0 8px;font-size:20px;line-height:1.15}
+  .card p{margin:0 0 10px;color:var(--muted);line-height:1.52;font-size:14.5px;flex:1}
+  .card p b{color:var(--ink)}
+  .card .meta{font-size:12.5px;color:var(--muted);border-top:1px dashed var(--line);padding-top:9px}
+  .card img.cardart{width:100%;height:170px;object-fit:cover;border-radius:9px;margin-bottom:12px}
+  .status{display:inline-block;font-size:11px;font-weight:900;letter-spacing:.09em;text-transform:uppercase;
+    border:1px solid var(--gold);color:var(--gold);border-radius:999px;padding:3px 9px}
+  .status.open{border-color:var(--acid);color:var(--acid)}
+  @media(max-width:900px){.grid,.grid.two{grid-template-columns:1fr}}
+
+  /* ── Gumdrop Road ── */
+  .roadwrap{border:2px solid var(--pink);border-radius:18px;padding:24px 26px;background:
+    radial-gradient(800px 300px at 90% -80px, rgba(255,46,136,.16), transparent 60%),
+    linear-gradient(180deg,#170a18,#0d0d18)}
+  .roadwrap h2{font-size:clamp(24px,3.4vw,36px);margin:6px 0 8px;line-height:1.05}
+  .roadwrap>p{color:var(--muted);line-height:1.55;font-size:15.5px;margin:0 0 14px;max-width:840px}
+  .roadwrap>p b{color:var(--ink)}
+  .construction{display:inline-block;background:var(--gold);color:#140d00;font-weight:900;font-size:12.5px;
+    letter-spacing:.1em;text-transform:uppercase;padding:6px 12px;border-radius:8px;margin-bottom:14px}
+  .roadstops{display:grid;gap:0;max-width:760px}
+  .stop{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px 17px;position:relative}
+  .stop b{display:block;color:var(--acid);text-transform:uppercase;letter-spacing:.06em;font-size:12.5px}
+  .stop h3{margin:2px 0 6px;font-size:20px}
+  .stop p{margin:0;color:var(--muted);line-height:1.5;font-size:14.5px}
+  .stop p b{display:inline;color:var(--ink);text-transform:none;letter-spacing:0;font-size:14.5px}
+  .connector{width:4px;height:26px;background:repeating-linear-gradient(180deg,var(--gold) 0 6px,transparent 6px 12px);
+    margin:0 auto}
+  .fence{border-left:4px solid var(--gold);padding:8px 0 8px 14px;margin:12px 0 0;font-size:14.5px;line-height:1.5;color:var(--ink)}
+
+  /* ── Bond / footer ── */
+  .bond{text-align:center;border:1px solid var(--line);border-radius:18px;padding:30px 22px;margin:34px 0;
+    background:radial-gradient(700px 260px at 50% -60px, rgba(182,255,46,.13), transparent 60%), var(--panel)}
+  .bond .big{font-size:clamp(30px,5.4vw,58px);font-weight:900;line-height:1;margin:6px 0 10px;letter-spacing:-.01em}
+  .bond .big .u{color:var(--acid);text-shadow:0 0 26px rgba(182,255,46,.45)}
+  .bond p{color:var(--muted);line-height:1.55;font-size:15.5px;margin:0 auto 10px;max-width:720px}
+  .close{font-size:clamp(16px,2.2vw,21px);font-weight:900;letter-spacing:.02em}
+  footer{border-top:3px solid var(--acid);margin-top:36px;background:var(--bg2)}
+  .foot{padding:24px 0 30px;display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:22px}
+  .foot h4{margin:0 0 10px;font-size:13px;letter-spacing:.11em;text-transform:uppercase;color:var(--acid)}
+  .foot ul{list-style:none;margin:0;padding:0}
+  .foot li{margin:0 0 7px;font-size:14px}
+  .foot a{color:var(--muted);text-decoration:none}
+  .foot a:hover{color:var(--acid)}
+  .foot p{color:var(--muted);font-size:13.5px;line-height:1.55;margin:0}
+  .colophon{border-top:1px solid var(--line);padding:13px 0 20px;font-size:12.5px;color:var(--muted);
+    display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+  @media(max-width:900px){.foot{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<!-- ══════════ MASTHEAD ══════════ -->
+<header class="mast">
+  <div class="wrap">
+    <div class="dateline">
+      <span><b data-feral-date>Today</b> · Schoolcraft, Michigan</span>
+      <span>One property · One front door · No newsroom. No deepfakes. All impulse.</span>
+    </div>
+    <div class="wordmark">
+      <img src="assets/moonman-poster.jpg" alt="Feral Global Media moonman emblem" width="1024" height="1024">
+      <div>
+        <h1><span class="fm">THE FERAL</span> <span class="gm">RESORT</span></h1>
+        <div class="slogan">THE MAP OF EVERYTHING FERAL — GET IN WHERE YOU FIT IN.</div>
+      </div>
+    </div>
+    <nav class="desks" aria-label="Resort map">
+      <a href="./">Front Desk — Home</a>
+      <a href="#lobby">The Lobby</a>
+      <a href="#buffet">The Buffet</a>
+      <a href="#wings">The Wings</a>
+      <a href="#gumdrop-road">Gumdrop Road</a>
+      <a href="toys.html">Toys</a>
+      <a href="hollywood.html">Hollywood</a>
+      <a class="hot" href="https://nakr1b-i0.myshopify.com">The Store ↗</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ══════════ HERO ══════════ -->
+  <article class="hero">
+    <div class="hero-art">
+      <img src="assets/feral-poster-wide.jpg" alt="Feral Global Media poster art" width="1200" height="630">
+      <div class="livebug">🗺️ THE RESORT MAP</div>
+    </div>
+    <div class="hero-body">
+      <div class="kicker">Feral Global Media · The Whole Property, On One Page</div>
+      <h2>Welcome to the Feral Resort.</h2>
+      <p>Everything Feral lives on one property now, and this is its map. <b>The lobby is our store front</b> — the merch store, and the place where Feral conversation lives. In the middle of the property sits <b>the central buffet: toys, papers, and topics</b>, free to everyone who walks in. The shows live in the wings. Every wing opens off the lobby, and every road leads back to it.</p>
+      <p><b>One property. One front door. One common bond — unity.</b></p>
+      <a class="cta" href="#lobby">Start in the lobby ↓</a>
+      <a class="cta ghost" href="#buffet">Straight to the buffet ↓</a>
+    </div>
+  </article>
+
+  <!-- ══════════ THE MAP BOARD ══════════ -->
+  <section class="desk" aria-label="Resort map board">
+    <div class="desk-head">
+      <h2>The Map</h2><span class="chip local">Read It Like a Resort</span>
+      <span class="stage">Lobby in front · buffet in the middle · wings all around · one road through it.</span>
+    </div>
+    <div class="mapboard">
+      <div class="maprow">
+        <div class="zone wing"><div class="k">West Wing</div><h3>🎭 The Shows</h3><p>Pip n' Pop, SpongeBetty ⭐, and the cast lines — spotlights live on the Page, episodes on their own screens.</p></div>
+        <div class="zone lobby"><div class="k">★ The Lobby ★</div><h3>🛎️ Store Front + Conversation</h3><p>You are received here. The merch store is in the lobby, and so is the talk — the Feral Facebook Page, where the conversation lives every day.</p></div>
+        <div class="zone wing"><div class="k">East Wing</div><h3>🎸 Hollywood</h3><p>Headbanger's Ball, one video a day, in order — plus the Hollywood desk.</p></div>
+      </div>
+      <div class="maparrow">⬇ &nbsp; ⬇ &nbsp; ⬇</div>
+      <div class="maprow">
+        <div class="zone wing"><div class="k">Street Entrance</div><h3>📱 Feral Sideways</h3><p>The short-form door off the street — the TikTok desk, sideways by design.</p></div>
+        <div class="zone buffet"><div class="k">★ The Central Buffet ★</div><h3>🍽️ Toys · Papers · Topics</h3><p>The free spread in the middle of the property. Games to play, papers to read, topics to chew on — everyone eats, nobody pays at this table.</p></div>
+        <div class="zone wing"><div class="k">Festival Ground</div><h3>💘 The Top 100 Challenge</h3><p>The Feral Top 100 — Valentine's Challenge ground. Being prepared. It opens on Zero's word — it has not launched.</p></div>
+      </div>
+      <div class="maparrow">⬇ &nbsp; ⬇ &nbsp; ⬇</div>
+      <div class="maprow">
+        <div class="zone wing"><div class="k">South Wing</div><h3>🧺 FOLDED</h3><p>The folder map and the register — free forever, one pin at a time.</p></div>
+        <div class="zone road"><div class="k">★ The Road ★</div><h3>🍬 Gumdrop Road</h3><p>One road through the lobby to the ordering page — three stops, walked in one direction, never any pressure. Under construction: see the road below.</p></div>
+        <div class="zone wing"><div class="k">Question Desk</div><h3>❓ Ask Proof</h3><p>The lobby's question desk — questions answered by name, in public.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ THE LOBBY ══════════ -->
+  <section class="desk" id="lobby">
+    <div class="desk-head">
+      <h2>The Lobby</h2><span class="chip local">Store Front + Conversation</span>
+      <span class="stage">People arrive in the lobby. They talk in the lobby. The store is in the lobby.</span>
+    </div>
+    <div class="grid">
+      <article class="card">
+        <img class="cardart" src="assets/baghead-anchor-hero.webp" alt="Baghead, main anchor of Feral Global Media, at the anchor desk" width="2048" height="1152" loading="lazy" decoding="async">
+        <div class="k">The Store Front · In the Lobby</div>
+        <h3>The Feral Merch Store</h3>
+        <p>The storefront stands right in the lobby, open to every visitor: BagHead, the cast lines, the hoodies and tees — the whole catalogue, orderable today. This is also where <b>Gumdrop Road</b> ends: at the ordering page.</p>
+        <p><a class="cta" href="https://nakr1b-i0.myshopify.com">Enter the store ↗</a></p>
+        <div class="meta">Feral Global Media store · checkout verified open, Dec. 22, 2026</div>
+      </article>
+      <article class="card">
+        <div class="k">The Conversation · In the Lobby</div>
+        <h3>The Feral Page</h3>
+        <p>The lobby is where Feral conversation lives: the <b>Feral Global Media Facebook Page</b>. The desks post there, real people answer there, and every comment gets a reply in Feral voice. BagHead anchors the desk — and for the record, the cast denies the boss daily. He claims them anyway.</p>
+        <p><a class="cta pink" href="https://facebook.com/61596770141206">Join the conversation ↗</a></p>
+        <div class="meta">REAL HUMANS. REAL NEWS. NO AI. EVER. are You Feral?</div>
+      </article>
+      <article class="card">
+        <div class="k">The Front Desk · In the Lobby</div>
+        <h3>Front Page + Feral Search</h3>
+        <p>Every resort has a front desk. Ours is the front page: the top story, the breaking ticker, every desk, and Feral Search to find your way to any room on the property.</p>
+        <p><a class="cta ghost" href="./">To the front desk ↗</a></p>
+        <div class="meta">Feral Global Media · home</div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ══════════ THE CENTRAL BUFFET ══════════ -->
+  <section class="desk" id="buffet">
+    <div class="desk-head">
+      <h2>The Central Buffet</h2><span class="chip gold">Free To Everyone</span>
+      <span class="stage">Toys · Papers · Topics — the spread in the middle that everyone passes, and everyone eats from.</span>
+    </div>
+    <div class="grid">
+      <article class="card">
+        <div class="k">Buffet · Toys</div>
+        <h3>🪆 Feral Toys</h3>
+        <p>Play first, ask later. The Dog Park trick arena, the MoonMan Nesting Doll Zoom, Infinite Pong, Breakout 360 — free in your browser, no downloads, no sign-ups.</p>
+        <p><a class="cta" href="toys.html">Play the toys ↗</a></p>
+        <div class="meta">Toys · free forever</div>
+      </article>
+      <article class="card">
+        <div class="k">Buffet · Papers</div>
+        <h3>📄 Papers &amp; Publications</h3>
+        <p>The reading table: the publications and documents the desks publish — including the FOLDED pamphlet at the FOLDED wing, and the bench's Definitive Presentation, which sits behind one labeled door only:</p>
+        <p><a class="cta ghost" href="https://jeffgurd888.github.io/thet-logos/definitive-presentation.html">🚪 THE PROOF DOOR — the publication ↗</a></p>
+        <div class="meta">PROOF DOOR: advertisement of the publication only. The bench stays separate — it is not Feral coverage. NO CLAIM.</div>
+      </article>
+      <article class="card">
+        <div class="k">Buffet · Topics</div>
+        <h3>🧭 Topics &amp; Desks</h3>
+        <p>The topic tables: <a href="hollywood.html">Hollywood</a> · <a href="dog-park.html">The Dog Park</a> · <a href="moonman-zoom.html">MoonMan Zoom</a> · <a href="lightning.html">Lightning</a> · <a href="rules.html">The Rules of Feral</a> · and every desk on the <a href="./">front page</a> — local, regional, national, global.</p>
+        <p><a class="cta ghost" href="./">Browse the desks ↗</a></p>
+        <div class="meta">Topics · new tables as the desks publish</div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ══════════ THE WINGS ══════════ -->
+  <section class="desk" id="wings">
+    <div class="desk-head">
+      <h2>The Wings</h2><span class="chip regional">Shows &amp; Standing Features</span>
+      <span class="stage">Every wing opens off the lobby.</span>
+    </div>
+    <div class="grid">
+      <article class="card">
+        <div class="k">West Wing · The Twins</div>
+        <h3>🐕 Pip n' Pop</h3>
+        <p>The twins' wing — the shop, the chaos, and the Dog Park trick arena, where Plotz runs the best trick showdown. Free to play, right here on the property.</p>
+        <p><a class="cta" href="dog-park.html">Enter the Dog Park ↗</a></p>
+        <div class="meta">Status: <span class="status open">Open</span></div>
+      </article>
+      <article class="card">
+        <div class="k">West Wing · Main Star ⭐</div>
+        <h3>⭐ SpongeBetty</h3>
+        <p>The headline star's wing. Season 1 is complete and live on her own screen; the new episode "Buttons" is finished and waiting for its posting door to open. Spotlights run on the Page.</p>
+        <p><a class="cta pink" href="https://facebook.com/61596770141206">See her spotlights ↗</a></p>
+        <div class="meta">Status: <span class="status open">Season 1 live</span></div>
+      </article>
+      <article class="card">
+        <div class="k">West Wing · The Desk &amp; The Clinic</div>
+        <h3>🐾 Yip n' Yap + BooBoo Kitty</h3>
+        <p>Their rooms are built and their names are on the doors — and honestly, on the record: this wing is <b>awaiting material</b>. No filler will ever be hung on these walls and called an episode.</p>
+        <div class="meta">Status: <span class="status">Awaiting material</span></div>
+      </article>
+      <article class="card">
+        <div class="k">East Wing · Hollywood</div>
+        <h3>🎸 Headbanger's Ball</h3>
+        <p>One video a day from the MTV archive, in order, with the card and the nerd facts — at the Hollywood desk. Link only; the videos belong to MTV and the labels.</p>
+        <p><a class="cta" href="hollywood.html">Enter Hollywood ↗</a></p>
+        <div class="meta">Status: <span class="status open">Daily</span></div>
+      </article>
+      <article class="card">
+        <div class="k">Street Entrance · Sideways</div>
+        <h3>📱 Feral Sideways</h3>
+        <p>The resort's street entrance: the short-form TikTok desk. Mystos asks the question, you vote. Sideways-scroll landing, built for the phone in your hand.</p>
+        <p><a class="cta" href="tiktok.html">Enter Sideways ↗</a></p>
+        <div class="meta">Status: <span class="status open">Open</span></div>
+      </article>
+      <article class="card">
+        <div class="k">South Wing · FOLDED</div>
+        <h3>🧺 FOLDED</h3>
+        <p>The home-laundry line: the pamphlet, the register, and the free public folder map — every folder pin at one location, on the map, forever.</p>
+        <p><a class="cta" href="https://jeffgurd888.github.io/folded/register.html">Open the register ↗</a></p>
+        <div class="meta">Status: <span class="status open">Open</span></div>
+      </article>
+      <article class="card">
+        <div class="k">Lobby · Question Desk</div>
+        <h3>❓ Ask Proof</h3>
+        <p>The lobby's question desk: questions answered by name, in public, every answer carrying our two cents of opinion added to your quest — and the corpus free for everyone, forever. The desk lives on the Page; walk up and ask.</p>
+        <p><a class="cta pink" href="https://facebook.com/61596770141206">Ask at the desk ↗</a></p>
+        <div class="meta">Status: <span class="status open">Open</span></div>
+      </article>
+      <article class="card">
+        <div class="k">Festival Ground · Coming</div>
+        <h3>💘 The Feral Top 100 — Valentine's Challenge</h3>
+        <p>The festival ground is staked out: a Top 100 hunt across the cast combinations, crowned on Feral. It is <b>not launched</b> — the ground opens on Zero's word, and not one entry is being taken yet.</p>
+        <div class="meta">Status: <span class="status">Coming — on Zero's word</span></div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ══════════ GUMDROP ROAD ══════════ -->
+  <section class="desk" id="gumdrop-road">
+    <div class="roadwrap">
+      <div class="kicker">Through The Lobby · To The Ordering Page</div>
+      <h2>🍬 Gumdrop Road</h2>
+      <span class="construction">🚧 Under Construction — the road is being paved</span>
+      <p>One road, walked in one direction, <b>one offer at a time</b>. A "no" at any stop simply steps you down to the next one — never back up, never twice, never with pressure. A "no" at the last stop is a warm goodbye: you're still standing in the resort, the buffet is still free, and the road will be here next visit.</p>
+      <p><b>No prices are posted on this road yet — on purpose.</b> Every amount and every term on Gumdrop Road is Zero's to set, and nothing here is a live offer until he sets it. What follows is the shape of the road, nothing more.</p>
+      <div class="roadstops">
+        <div class="stop">
+          <b>Stop 1</b>
+          <h3>🚪 The Welcome Mat — Order + Donation</h3>
+          <p>The ordering page, with a chance to add a donation to the order for those who want to carry the work further.</p>
+          <div class="fence">The fence, unsoftened: donations go to <b>Jeff Gurd personally</b>. There is <b>no registered charity and no 501(c)(3)</b> behind this, and <b>no tax deduction is claimed or implied</b> — ever.</div>
+        </div>
+        <div class="connector" aria-hidden="true"></div>
+        <div class="stop">
+          <b>Stop 2</b>
+          <h3>🚪 The Plain Door — Straight Purchase</h3>
+          <p>Donation not for you? The road steps down: the same merch, <b>no donation</b>, nothing extra asked — a plain, straight purchase through the store in the lobby.</p>
+        </div>
+        <div class="connector" aria-hidden="true"></div>
+        <div class="stop">
+          <b>Stop 3</b>
+          <h3>🪑 The Side Porch — Discounts + Membership</h3>
+          <p>Still not today? The last stop is the porch: <b>discounts</b>, and <b>membership</b> — to the store and to the community pages — for the people who want to stay close to the property. The porch terms are Zero's to set before this stop opens; nothing is promised here yet.</p>
+        </div>
+      </div>
+      <p style="margin-top:16px">The road sells Feral merch. The bench stays separate — it enters this property only through the labeled Proof Door at the buffet, as advertisement of the publication.</p>
+      <a class="cta" href="https://nakr1b-i0.myshopify.com">The ordering page — the store ↗</a>
+    </div>
+  </section>
+
+  <!-- ══════════ THE BOND ══════════ -->
+  <section class="bond">
+    <div class="kicker">Why The Resort Exists</div>
+    <div class="big">ONE COMMON BOND — <span class="u">UNITY</span>.</div>
+    <p>Every wing opens off the lobby. Every road leads back to the lobby. The buffet sits in the middle where everyone passes it. One property, one front door, one common bond if unity — that is the whole design, and it is the whole point.</p>
+    <p class="close">REAL HUMANS. REAL NEWS. NO AI. EVER. are You Feral?</p>
+    <p style="font-size:19px;margin-top:8px">1 🌎❤️</p>
+  </section>
+
+</main>
+
+<!-- ══════════ FOOTER ══════════ -->
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div>
+        <h4>Feral Global Media</h4>
+        <p>The sandbox for the imagination — an independent storytelling studio growing in stages: local, regional, national, global. Feral by nature. Media by design.</p>
+        <p style="margin-top:10px">Schoolcraft, Michigan · <span data-feral-date>Today</span> · date auto-updates — never a stale page.</p>
+      </div>
+      <div>
+        <h4>The Resort</h4>
+        <ul>
+          <li><a href="#lobby">The Lobby — store front + conversation</a></li>
+          <li><a href="#buffet">The Central Buffet — toys · papers · topics</a></li>
+          <li><a href="#wings">The Wings — shows &amp; features</a></li>
+          <li><a href="#gumdrop-road">Gumdrop Road</a></li>
+          <li><a href="./">Front Desk — the front page</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Doors</h4>
+        <ul>
+          <li><a href="https://nakr1b-i0.myshopify.com">The Store ↗</a></li>
+          <li><a href="https://facebook.com/61596770141206">The Feral Page ↗</a></li>
+          <li><a href="toys.html">Feral Toys</a></li>
+          <li><a href="hollywood.html">Feral Hollywood</a></li>
+          <li><a href="https://jeffgurd888.github.io/folded/register.html">FOLDED Register ↗</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="colophon">
+      <span>© 2026 Feral Global Media · The record stays free forever.</span>
+      <span>REAL HUMANS. REAL NEWS. NO AI. EVER. are You Feral?</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+document.querySelectorAll("[data-feral-date]").forEach(function(e){e.textContent=new Intl.DateTimeFormat("en-US",{timeZone:"America/Detroit",weekday:"long",month:"long",day:"numeric",year:"numeric"}).format(new Date())});
+</script>
+</body>
+</html>
