@@ -1,0 +1,550 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>🐹 Hamster Traffic | Feral Global Media</title><meta name="description" content="Hamster Traffic — a Feral Global Media arcade puzzle adventure. Dodge the traffic, collect the coins, build block paths, reach the goal. Roll like a hamster or hop like a frog."><style>
+*{box-sizing:border-box}html,body{margin:0;padding:0}
+body{background:#101010;color:#f2ead8;font-family:system-ui,sans-serif;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
+main{max-width:480px;margin:auto;padding:16px 14px 48px;text-align:center}
+.tag{letter-spacing:.15em;color:#d8b96a;font-weight:700;font-size:13px;margin:6px 0 0}
+h1{font-size:clamp(30px,8vw,50px);line-height:1;margin:8px 0 4px}
+.sub{opacity:.85;margin:4px 0 12px}
+.hud{display:flex;justify-content:space-between;gap:6px;max-width:440px;margin:0 auto 8px;font-weight:700;font-size:14px;flex-wrap:wrap}
+.hud span{color:#d8b96a}
+.stage{position:relative;max-width:440px;margin:0 auto}
+canvas{display:block;width:100%;height:auto;background:#0b0b14;border:2px solid #d8b96a;border-radius:18px;touch-action:none}
+.overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(5,5,12,.82);border-radius:18px;padding:20px;z-index:5}
+.overlay h2{margin:0;font-size:clamp(22px,6vw,32px)}
+.overlay p{margin:0;opacity:.92;max-width:330px;line-height:1.5;font-size:15px}
+.btn{display:inline-block;background:#d8b96a;color:#111;font-weight:800;padding:14px 26px;border-radius:999px;border:0;font-size:17px;cursor:pointer}
+.btn.ghost{background:transparent;color:#d8b96a;border:2px solid #d8b96a;padding:10px 20px;font-size:14px}
+.heroes{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.hero{background:#1c1a16;border:2px solid #d8b96a;border-radius:18px;color:#f2ead8;padding:14px 12px 12px;width:158px;cursor:pointer;font-family:inherit}
+.hero b{display:block;font-size:17px;margin-top:6px;color:#d8b96a}
+.hero small{display:block;opacity:.85;line-height:1.4;margin-top:2px}
+.hero canvas{border:0;background:transparent;width:84px;height:84px;margin:0 auto}
+.controls{display:flex;justify-content:space-between;align-items:center;max-width:440px;margin:12px auto 0;gap:10px}
+.dpad{display:grid;grid-template-columns:repeat(3,56px);grid-template-rows:repeat(2,56px);gap:6px}
+.dbtn{background:#1c1a16;border:2px solid #d8b96a;border-radius:14px;color:#d8b96a;font-size:22px;font-weight:900;touch-action:none;cursor:pointer;padding:0}
+.dbtn:active{background:#d8b96a;color:#111}
+.dbtn.up{grid-column:2;grid-row:1}.dbtn.left{grid-column:1;grid-row:2}.dbtn.down{grid-column:2;grid-row:2}.dbtn.right{grid-column:3;grid-row:2}
+.side{display:flex;flex-direction:column;gap:8px}
+.build{background:#57c7b8;border:0;border-radius:16px;color:#0b201c;font-weight:900;font-size:16px;padding:14px 16px;touch-action:none;cursor:pointer;line-height:1.25}
+.build:active{filter:brightness(1.2)}
+.pause{background:transparent;border:2px solid #8a7f63;border-radius:999px;color:#f2ead8;font-weight:700;padding:8px 14px;cursor:pointer;font-size:13px}
+.howto{max-width:440px;margin:16px auto 0;text-align:left;font-size:14px;line-height:1.55;background:#1c1a16;border:2px solid #d8b96a;border-radius:18px;padding:14px 18px}
+.howto b{color:#d8b96a}
+a{color:#d8b96a}
+.foot{margin-top:22px;font-size:14px}
+</style><link rel="canonical" href="https://jeffgurd888.github.io/feral-global-media/hamster-traffic.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="🐹 Hamster Traffic | Feral Global Media">
+<meta property="og:description" content="Build · Dodge · Collect · Win! Dodge the traffic, stack the blocks, reach the goal.">
+<meta property="og:url" content="https://jeffgurd888.github.io/feral-global-media/hamster-traffic.html">
+<meta property="og:image" content="https://jeffgurd888.github.io/feral-global-media/assets/baghead-anchor-hero.webp">
+</head><body><main>
+<p class="tag">FERAL TOYS · A NEW ARCADE PUZZLE ADVENTURE</p>
+<h1>🐹 HAMSTER TRAFFIC</h1>
+<p class="sub"><b>Build · Dodge · Collect · Win!</b> Cross the traffic, grab the coins, spend them on blocks, and reach the goal flag.</p>
+<div class="hud"><div>SCORE <span id="score">0</span></div><div>LEVEL <span id="level">1</span></div><div>LIVES <span id="lives">3</span></div><div>COINS <span id="coins">0</span></div><div>BLOCKS <span id="blocks">0</span></div></div>
+<div class="stage">
+<canvas id="game" width="440" height="640"></canvas>
+<div class="overlay" id="ovSelect">
+<h2>CHOOSE YOUR HERO!</h2>
+<div class="heroes">
+<button class="hero" id="heroHamster"><canvas id="prevHamster" width="84" height="84"></canvas><b>HAMSTER</b><small>Rolls in his ball — smooth, continuous movement. Hold a direction and roll.</small></button>
+<button class="hero" id="heroFrog"><canvas id="prevFrog" width="84" height="84"></canvas><b>FROG</b><small>Hops tile to tile, classic style. One tap, one hop. Precise and brave.</small></button>
+</div>
+<p>Cross from the sidewalk at the bottom to the <b>GOAL</b> flag at the top. Don't get flattened.</p>
+</div>
+<div class="overlay" id="ovMsg" style="display:none">
+<h2 id="ovTitle">🐹 HAMSTER TRAFFIC</h2>
+<p id="ovText"></p>
+<button class="btn" id="ovBtn">▶ PLAY</button>
+<button class="btn ghost" id="ovHeroBtn">CHOOSE HERO</button>
+</div>
+</div>
+<div class="controls">
+<div class="dpad">
+<button class="dbtn up" data-dir="up" aria-label="Up">▲</button>
+<button class="dbtn left" data-dir="left" aria-label="Left">◀</button>
+<button class="dbtn down" data-dir="down" aria-label="Down">▼</button>
+<button class="dbtn right" data-dir="right" aria-label="Right">▶</button>
+</div>
+<div class="side">
+<button class="build" id="buildBtn">🧱 BUILD BLOCK<br>× <span id="buildN">0</span></button>
+<button class="pause" id="pauseBtn">⏸ PAUSE</button>
+</div>
+</div>
+<div class="howto">
+<p style="margin-top:0"><b>How it plays:</b> start on the sidewalk at the bottom and cross to the <b>GOAL</b> row at the top. Traffic lanes run both ways and get faster every level; the dark green rows are safe medians. Reaching the goal scores <b>+100</b> and starts the next, meaner level. Getting hit costs a life — you have <b>3</b>.</p>
+<p><b>Coins &amp; blocks:</b> every coin is <b>+10</b>. Every <b>5 coins</b> earns you <b>1 block</b>. Press <b>SPACE</b> or tap <b>BUILD BLOCK</b> to drop a block on the tile directly ahead of you. A placed block is a safe tile you can stand on — and a car that runs into one <b>crashes and stops for 2 seconds</b>, which eats the block. Build your own path across the highway.</p>
+<p style="margin-bottom:0"><b>Controls:</b> arrow keys / WASD · on-screen D-pad · swipe on the board. <b>Hamster</b> rolls smoothly while you hold a direction; <b>Frog</b> hops one tile per tap. Space = build · P = pause.</p>
+</div>
+<p class="foot">More from the arcade: <a href="duel-360.html">🌀 Duel 360</a> · <a href="breakout-360.html">🧱 Breakout 360</a> · <a href="infinite-pong.html">🏓 Infinite Pong</a></p>
+<p class="feral-date" style="opacity:.75;font-size:14px">Schoolcraft, Michigan · <span data-feral-date>Today</span> · date auto-updates — never a stale page.</p>
+<script>document.querySelectorAll("[data-feral-date]").forEach(function(e){e.textContent=new Intl.DateTimeFormat("en-US",{timeZone:"America/Detroit",weekday:"long",month:"long",day:"numeric",year:"numeric"}).format(new Date())});</script>
+<p>REAL HUMANS. REAL NEWS. NO AI. EVER. · 1 🌎❤️ are You Feral?</p>
+<p><a href="./">Feral Home</a> · <a href="toys.html">All Toys</a></p>
+</main>
+<script>
+(function(){
+"use strict";
+var cv=document.getElementById('game'),ctx=cv.getContext('2d');
+var COLS=11,ROWS=16,TILE=40,W=COLS*TILE,H=ROWS*TILE;
+var GOLD='#d8b96a',CREAM='#f2ead8';
+var CARCOLORS=['#e05545','#57c7b8','#7ea8e0','#b48ad8','#ff9f43','#ffe14d','#ff4fd8','#7dff6b'];
+var BLOCKCOLORS=['#e05545','#57c7b8','#7ea8e0','#b48ad8','#7dff6b','#ff9f43','#ff4fd8'];
+var ROWTYPE=[];ROWTYPE[0]='goal';
+var PAT=['lane','lane','median','lane','lane','median','lane','lane','median','lane','lane','median','lane','lane'];
+for(var i=0;i<PAT.length;i++)ROWTYPE[i+1]=PAT[i];
+ROWTYPE[15]='start';
+var scoreEl=document.getElementById('score'),lvlEl=document.getElementById('level'),
+    livEl=document.getElementById('lives'),coinEl=document.getElementById('coins'),
+    blkEl=document.getElementById('blocks'),buildN=document.getElementById('buildN'),
+    ovSelect=document.getElementById('ovSelect'),ovMsg=document.getElementById('ovMsg'),
+    ovTitle=document.getElementById('ovTitle'),ovText=document.getElementById('ovText'),
+    ovBtn=document.getElementById('ovBtn'),ovHeroBtn=document.getElementById('ovHeroBtn');
+var state='select'; // select | playing | goal | over | paused
+var hero='hamster';
+var score=0,level=1,lives=3,blocks=0,coinTotal=0,blockSeq=0;
+var lanes={},coins=[],blockMap={},popups=[],sparks=[];
+var player=null,keys={},banner=null,goalT=0,respawnT=0,time=0;
+var DIRS={up:{x:0,y:-1},down:{x:0,y:1},left:{x:-1,y:0},right:{x:1,y:0}};
+function newPlayer(){return {x:5.5,y:15.5,face:{x:0,y:-1},hop:null,pending:null,rot:0};}
+player=newPlayer();
+function updateHUD(){
+  scoreEl.textContent=score;lvlEl.textContent=level;livEl.textContent=lives;
+  coinEl.textContent=coinTotal;blkEl.textContent=blocks;buildN.textContent=blocks;
+}
+function popup(x,y,text,color){popups.push({x:x,y:y,text:text,color:color||GOLD,t:0});}
+function burst(x,y,c){for(var i=0;i<10;i++){var a=Math.random()*Math.PI*2,s=30+Math.random()*70;sparks.push({x:x,y:y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:1,c:c});}}
+function setBanner(text,dur){banner={text:text,t:0,dur:dur||1.1};}
+function makeLane(row,lv){
+  var dir=(row%2===0)?1:-1;
+  var speed=(55+Math.random()*65)*(1+(lv-1)*0.18);
+  var count=2+(Math.random()<0.6?1:0)+(lv>=2&&Math.random()<0.5?1:0);
+  var cars=[],span=W+320;
+  for(var i=0;i<count;i++){
+    var truck=Math.random()<0.3;
+    var len=truck?TILE*2.6:TILE*(1.4+Math.random()*0.5);
+    cars.push({x:-160+i*(span/count)+Math.random()*40,len:len,truck:truck,
+      color:CARCOLORS[Math.floor(Math.random()*CARCOLORS.length)],
+      stopped:false,stopT:0,blockKey:null});
+  }
+  return {row:row,dir:dir,speed:speed,cars:cars};
+}
+function genCoins(){
+  var out=[];
+  for(var r=1;r<ROWS-1;r++){
+    var n=0;
+    if(ROWTYPE[r]==='lane'){n=(Math.random()<0.75?1:0)+(Math.random()<0.3?1:0);}
+    else{n=(Math.random()<0.55?1:0);}
+    var used={};
+    for(var k=0;k<n;k++){
+      var c=Math.floor(Math.random()*COLS);
+      if(used[c])continue;used[c]=1;
+      out.push({col:c,row:r,phase:Math.random()*Math.PI*2});
+    }
+  }
+  return out;
+}
+function setupLevel(lv){
+  lanes={};
+  for(var r=1;r<ROWS-1;r++)if(ROWTYPE[r]==='lane')lanes[r]=makeLane(r,lv);
+  coins=genCoins();blockMap={};blocks=0;coinTotal=0;blockSeq=0;
+  player=newPlayer();respawnT=0;goalT=0;
+  updateHUD();
+}
+function startGame(h){
+  hero=h;score=0;level=1;lives=3;
+  setupLevel(1);
+  ovSelect.style.display='none';ovMsg.style.display='none';
+  state='playing';setBanner('LEVEL 1 — REACH THE GOAL!',1.2);
+}
+function showSelect(){
+  state='select';
+  ovMsg.style.display='none';ovSelect.style.display='flex';
+}
+function gameOver(){
+  state='over';
+  ovTitle.textContent='💥 GAME OVER';
+  ovText.textContent='The traffic wins this round. Final score: '+score+' · Level reached: '+level+'. The hamster believes in you anyway.';
+  ovBtn.textContent='↻ PLAY AGAIN';
+  ovMsg.style.display='flex';
+}
+function tileKey(c,r){return c+','+r;}
+function carOverlapsTile(car,rowY,c){
+  var x0=c*TILE,x1=x0+TILE;
+  return car.x<x1&&car.x+car.len>x0;
+}
+function buildBlock(){
+  if(state!=='playing'||blocks<=0||respawnT>0)return;
+  var pc=Math.floor(player.x),pr=Math.floor(player.y);
+  var tc=pc+player.face.x,tr=pr+player.face.y;
+  if(tc<0||tc>=COLS||tr<1||tr>ROWS-2)return;
+  var key=tileKey(tc,tr);
+  if(blockMap[key])return;
+  var lane=lanes[tr];
+  if(lane)for(var i=0;i<lane.cars.length;i++)if(carOverlapsTile(lane.cars[i],tr,tc))return;
+  blocks--;
+  blockMap[key]={col:tc,row:tr,color:BLOCKCOLORS[blockSeq%BLOCKCOLORS.length],crashT:0};
+  blockSeq++;
+  popup(tc*TILE+TILE/2,tr*TILE+10,'BLOCK!', '#57c7b8');
+  updateHUD();
+}
+function hitBlock(lane,car,b){
+  car.stopped=true;car.stopT=2;car.blockKey=tileKey(b.col,b.row);
+  b.crashT=2;
+  burst(lane.dir>0?b.col*TILE:(b.col+1)*TILE,lane.row*TILE+TILE/2,'#ffe14d');
+  popup(b.col*TILE+TILE/2,b.row*TILE+8,'CRASH!','#ff8a1f');
+}
+function updateCar(lane,car,dt){
+  if(car.stopped){
+    car.stopT-=dt;
+    if(car.stopT<=0){
+      car.stopped=false;
+      if(car.blockKey){delete blockMap[car.blockKey];car.blockKey=null;}
+    }
+    return;
+  }
+  var nx=car.x+lane.dir*lane.speed*dt;
+  var frontOld=lane.dir>0?car.x+car.len:car.x;
+  var frontNew=lane.dir>0?nx+car.len:nx;
+  for(var key in blockMap){
+    var b=blockMap[key];
+    if(b.row!==lane.row)continue;
+    var bx0=b.col*TILE,bx1=bx0+TILE;
+    if(lane.dir>0&&frontOld<=bx0+0.01&&frontNew>bx0){nx=bx0-car.len-0.5;hitBlock(lane,car,b);break;}
+    if(lane.dir<0&&frontOld>=bx1-0.01&&frontNew<bx1){nx=bx1+0.5;hitBlock(lane,car,b);break;}
+  }
+  // don't tailgate the car ahead
+  for(var i=0;i<lane.cars.length;i++){
+    var o=lane.cars[i];if(o===car)continue;
+    if(lane.dir>0&&o.x>=car.x){var mx=o.x-car.len-8;if(nx>mx)nx=mx;}
+    if(lane.dir<0&&o.x+o.len<=car.x+car.len){var mn=o.x+o.len+8;if(nx<mn)nx=mn;}
+  }
+  car.x=nx;
+  if(lane.dir>0&&car.x>W+80)car.x=-car.len-40-Math.random()*60;
+  if(lane.dir<0&&car.x+car.len<-80)car.x=W+40+Math.random()*60;
+}
+function die(){
+  lives--;updateHUD();
+  burst(player.x*TILE,player.y*TILE,'#ff4f4f');
+  if(lives<=0){gameOver();return;}
+  popup(player.x*TILE,player.y*TILE-14,'OUCH!','#ff4f4f');
+  player=newPlayer();respawnT=0.9;
+  setBanner('OUCH! '+lives+(lives===1?' LIFE':' LIVES')+' LEFT',1.0);
+}
+function reachGoal(){
+  score+=100;updateHUD();
+  burst(player.x*TILE,TILE/2,'#7dff6b');
+  popup(player.x*TILE,TILE+16,'GOAL! +100','#7dff6b');
+  state='goal';goalT=1.15;
+  setBanner('🏁 GOAL! +100',1.1);
+}
+function checkPlayer(){
+  var pr=Math.floor(player.y),pc=Math.floor(player.x);
+  if(pr===0){reachGoal();return;}
+  // coins
+  for(var i=coins.length-1;i>=0;i--){
+    var cn=coins[i];
+    if(cn.col===pc&&cn.row===pr){
+      coins.splice(i,1);score+=10;coinTotal++;
+      popup(pc*TILE+TILE/2,pr*TILE+8,'+10','#ffe14d');
+      if(coinTotal%5===0){blocks++;popup(pc*TILE+TILE/2,pr*TILE-12,'+1 BLOCK!','#57c7b8');}
+      updateHUD();
+    }
+  }
+  if(ROWTYPE[pr]!=='lane')return;
+  if(blockMap[tileKey(pc,pr)])return; // standing on a block = safe
+  var lane=lanes[pr];if(!lane)return;
+  var cx=player.x*TILE,cy=player.y*TILE,rad=TILE*0.32;
+  for(var j=0;j<lane.cars.length;j++){
+    var car=lane.cars[j];
+    var ry0=pr*TILE+5,ry1=ry0+TILE-10;
+    var qx=Math.max(car.x,Math.min(cx,car.x+car.len));
+    var qy=Math.max(ry0,Math.min(cy,ry1));
+    var dx=cx-qx,dy=cy-qy;
+    if(dx*dx+dy*dy<rad*rad){die();return;}
+  }
+}
+function tryHop(dx,dy){
+  if(player.hop){player.pending={x:dx,y:dy};return;}
+  var pc=Math.floor(player.x),pr=Math.floor(player.y);
+  var tc=pc+dx,tr=pr+dy;
+  if(tc<0||tc>=COLS||tr<0||tr>=ROWS)return;
+  player.face={x:dx,y:dy};
+  player.hop={fx:pc+0.5,fy:pr+0.5,tx:tc+0.5,ty:tr+0.5,t:0,dur:0.13};
+}
+function pressDir(d){
+  var v=DIRS[d];if(!v)return;
+  if(state!=='playing')return;
+  if(hero==='frog')tryHop(v.x,v.y);
+}
+function updatePlayer(dt){
+  if(respawnT>0){respawnT-=dt;return;}
+  if(hero==='hamster'){
+    var vx=0,vy=0;
+    if(keys.left)vx-=1;if(keys.right)vx+=1;
+    if(keys.up)vy-=1;if(keys.down)vy+=1;
+    if(vx||vy){
+      var m=Math.hypot(vx,vy);vx/=m;vy/=m;
+      var sp=4.3;
+      player.x+=vx*sp*dt;player.y+=vy*sp*dt;
+      player.rot+=vx*sp*dt*1.6;
+      if(Math.abs(vx)>Math.abs(vy))player.face={x:vx>0?1:-1,y:0};
+      else player.face={x:0,y:vy>0?1:-1};
+    }
+    player.x=Math.max(0.5,Math.min(COLS-0.5,player.x));
+    player.y=Math.max(0.5,Math.min(ROWS-0.5,player.y));
+  }else{
+    if(player.hop){
+      var hp=player.hop;hp.t+=dt;
+      var k=Math.min(1,hp.t/hp.dur);
+      player.x=hp.fx+(hp.tx-hp.fx)*k;
+      player.y=hp.fy+(hp.ty-hp.fy)*k;
+      if(k>=1){
+        player.hop=null;
+        if(player.pending){var p=player.pending;player.pending=null;tryHop(p.x,p.y);}
+      }
+    }
+  }
+  checkPlayer();
+}
+function update(dt){
+  time+=dt;
+  for(var i=popups.length-1;i>=0;i--){var p=popups[i];p.t+=dt;p.y-=26*dt;if(p.t>0.9)popups.splice(i,1);}
+  for(var j=sparks.length-1;j>=0;j--){var s=sparks[j];s.x+=s.vx*dt;s.y+=s.vy*dt;s.l-=dt*1.6;if(s.l<=0)sparks.splice(j,1);}
+  for(var key in blockMap)if(blockMap[key].crashT>0)blockMap[key].crashT-=dt;
+  if(banner){banner.t+=dt;if(banner.t>=banner.dur)banner=null;}
+  if(state==='goal'){
+    goalT-=dt;
+    for(var r in lanes)for(var c=0;c<lanes[r].cars.length;c++)updateCar(lanes[r],lanes[r].cars[c],dt);
+    if(goalT<=0){level++;setupLevel(level);state='playing';setBanner('LEVEL '+level+' — FASTER!',1.1);}
+    return;
+  }
+  if(state!=='playing')return;
+  for(var r2 in lanes)for(var c2=0;c2<lanes[r2].cars.length;c2++)updateCar(lanes[r2],lanes[r2].cars[c2],dt);
+  updatePlayer(dt);
+}
+// ---------- drawing ----------
+function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+function drawBackground(){
+  for(var r=0;r<ROWS;r++){
+    var y=r*TILE,t=ROWTYPE[r];
+    if(t==='goal'){ctx.fillStyle='#1d5c2e';ctx.fillRect(0,y,W,TILE);}
+    else if(t==='start'){ctx.fillStyle='#3a3a44';ctx.fillRect(0,y,W,TILE);ctx.fillStyle='#55555f';ctx.fillRect(0,y,W,5);}
+    else if(t==='median'){ctx.fillStyle='#14402a';ctx.fillRect(0,y,W,TILE);ctx.fillStyle='#1a5236';ctx.fillRect(0,y+TILE-4,W,4);}
+    else{ctx.fillStyle=(r%2)?'#17171f':'#1b1b26';ctx.fillRect(0,y,W,TILE);
+      ctx.fillStyle='rgba(242,234,216,.28)';
+      for(var x=8;x<W;x+=44)ctx.fillRect(x,y+TILE/2-1,22,2);}
+  }
+  // goal: checkered band + flag
+  var sq=10;
+  for(var cx=0;cx<W/sq;cx++)for(var cy=0;cy<2;cy++){
+    ctx.fillStyle=((cx+cy)%2)?'#111':'#f5f5f5';ctx.fillRect(cx*sq,TILE-20+cy*sq,sq,sq);
+  }
+  var fx=W/2;
+  ctx.strokeStyle='#ddd';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(fx,34);ctx.lineTo(fx,4);ctx.stroke();
+  for(var gx=0;gx<3;gx++)for(var gy=0;gy<2;gy++){
+    ctx.fillStyle=((gx+gy)%2)?'#111':'#f5f5f5';ctx.fillRect(fx+2+gx*7,4+gy*7,7,7);
+  }
+  ctx.fillStyle=GOLD;ctx.font='900 15px system-ui';ctx.textAlign='left';ctx.textBaseline='middle';
+  ctx.fillText('GOAL!',10,TILE/2-4);
+  ctx.fillText('GOAL!',W-62,TILE/2-4);
+  ctx.fillStyle='rgba(242,234,216,.75)';ctx.font='700 13px system-ui';ctx.textAlign='center';
+  ctx.fillText('— START —',W/2,(ROWS-1)*TILE+TILE/2);
+}
+function drawCoin(cn){
+  var x=cn.col*TILE+TILE/2,y=cn.row*TILE+TILE/2+Math.sin(time*3+cn.phase)*2;
+  ctx.beginPath();ctx.arc(x,y,10+Math.sin(time*4+cn.phase)*1.2,0,Math.PI*2);
+  ctx.fillStyle='#ffcf3d';ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='#c8920a';ctx.stroke();
+  ctx.fillStyle='#c8920a';ctx.font='900 12px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillText('★',x,y+1);
+}
+function drawBlock(b){
+  var x=b.col*TILE+3,y=b.row*TILE+3,s=TILE-6;
+  ctx.fillStyle=b.color;rr(x,y,s,s,6);ctx.fill();
+  ctx.fillStyle='rgba(255,255,255,.35)';rr(x+3,y+3,s-6,9,4);ctx.fill();
+  ctx.fillStyle='rgba(0,0,0,.22)';rr(x+3,y+s-12,s-6,9,4);ctx.fill();
+  ctx.lineWidth=2;ctx.strokeStyle=b.crashT>0?'#ff4f4f':'rgba(0,0,0,.4)';rr(x,y,s,s,6);ctx.stroke();
+}
+function drawCar(lane,car){
+  var y=lane.row*TILE+4,h=TILE-8,x=car.x,len=car.len;
+  ctx.fillStyle='rgba(0,0,0,.35)';rr(x+2,y+h-3,len,5,2);ctx.fill();
+  if(car.truck){
+    ctx.fillStyle='#cfd4dc';rr(x,y+3,len*0.68,h-6,4);ctx.fill();
+    ctx.fillStyle=car.color;
+    if(lane.dir>0)rr(x+len*0.68,y+7,len*0.32,h-10,4);else rr(x,y+7,len*0.32,h-10,4);
+    ctx.fill();
+    ctx.fillStyle='#22303e';
+    if(lane.dir>0)ctx.fillRect(x+len*0.86,y+10,7,h-16);else ctx.fillRect(x+len*0.07,y+10,7,h-16);
+  }else{
+    ctx.fillStyle=car.color;rr(x,y+4,len,h-8,8);ctx.fill();
+    ctx.fillStyle='rgba(20,30,40,.85)';
+    var cabW=len*0.42,cabX=lane.dir>0?x+len*0.34:x+len*0.24;
+    rr(cabX,y+8,cabW,h-16,5);ctx.fill();
+    ctx.fillStyle='rgba(255,255,255,.25)';rr(x+4,y+5,len-8,5,3);ctx.fill();
+  }
+  // headlights at the front
+  ctx.fillStyle='#fff6b0';
+  var hx=lane.dir>0?x+len-3:x+3;
+  ctx.beginPath();ctx.arc(hx,lane.row*TILE+12,2.6,0,Math.PI*2);ctx.arc(hx,lane.row*TILE+TILE-12,2.6,0,Math.PI*2);ctx.fill();
+  // wheels
+  ctx.fillStyle='#0a0a0a';
+  ctx.beginPath();
+  ctx.arc(x+len*0.22,lane.row*TILE+TILE-4,4,0,Math.PI*2);
+  ctx.arc(x+len*0.78,lane.row*TILE+TILE-4,4,0,Math.PI*2);
+  ctx.arc(x+len*0.22,lane.row*TILE+4,4,0,Math.PI*2);
+  ctx.arc(x+len*0.78,lane.row*TILE+4,4,0,Math.PI*2);
+  ctx.fill();
+  if(car.stopped){
+    ctx.fillStyle='#ff4f4f';ctx.font='900 13px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText('💥',x+len/2,lane.row*TILE-2);
+  }
+}
+function drawHamster(c,x,y,r,rot){
+  c.save();c.translate(x,y);
+  // the ball
+  c.beginPath();c.arc(0,0,r,0,Math.PI*2);
+  c.fillStyle='rgba(170,215,255,.16)';c.fill();
+  c.lineWidth=2;c.strokeStyle='rgba(255,255,255,.75)';c.stroke();
+  c.save();c.rotate(rot||0);
+  c.beginPath();c.arc(0,0,r-3,0.5,1.5);c.strokeStyle='rgba(255,255,255,.4)';c.lineWidth=2.5;c.stroke();
+  c.restore();
+  // body
+  c.fillStyle='#e0a458';c.beginPath();c.ellipse(0,r*0.28,r*0.62,r*0.5,0,0,Math.PI*2);c.fill();
+  c.fillStyle='#f7e3c0';c.beginPath();c.ellipse(0,r*0.42,r*0.38,r*0.3,0,0,Math.PI*2);c.fill();
+  // head
+  c.fillStyle='#eab676';c.beginPath();c.arc(0,-r*0.22,r*0.52,0,Math.PI*2);c.fill();
+  // ears
+  c.fillStyle='#e0a458';
+  c.beginPath();c.arc(-r*0.38,-r*0.62,r*0.2,0,Math.PI*2);c.arc(r*0.38,-r*0.62,r*0.2,0,Math.PI*2);c.fill();
+  c.fillStyle='#f2a7b8';
+  c.beginPath();c.arc(-r*0.38,-r*0.62,r*0.1,0,Math.PI*2);c.arc(r*0.38,-r*0.62,r*0.1,0,Math.PI*2);c.fill();
+  // cheeks, eye, nose
+  c.fillStyle='rgba(242,167,184,.55)';
+  c.beginPath();c.arc(-r*0.34,r*0.02,r*0.14,0,Math.PI*2);c.arc(r*0.34,r*0.02,r*0.14,0,Math.PI*2);c.fill();
+  c.fillStyle='#1a120b';
+  c.beginPath();c.arc(-r*0.2,-r*0.28,r*0.07,0,Math.PI*2);c.arc(r*0.2,-r*0.28,r*0.07,0,Math.PI*2);c.fill();
+  c.fillStyle='#e2607e';c.beginPath();c.arc(0,-r*0.1,r*0.07,0,Math.PI*2);c.fill();
+  c.restore();
+}
+function drawFrog(c,x,y,r,lift){
+  c.save();c.translate(x,y-(lift||0));
+  c.fillStyle='#3f9e4d';
+  c.beginPath();c.ellipse(-r*0.55,r*0.55,r*0.3,r*0.16,-0.5,0,Math.PI*2);c.fill();
+  c.beginPath();c.ellipse(r*0.55,r*0.55,r*0.3,r*0.16,0.5,0,Math.PI*2);c.fill();
+  c.fillStyle='#4cb85c';c.beginPath();c.arc(0,0,r*0.78,0,Math.PI*2);c.fill();
+  c.fillStyle='#cdeeb0';c.beginPath();c.ellipse(0,r*0.3,r*0.45,r*0.34,0,0,Math.PI*2);c.fill();
+  // eyes
+  var ex=r*0.36,ey=-r*0.62;
+  c.fillStyle='#4cb85c';
+  c.beginPath();c.arc(-ex,ey,r*0.24,0,Math.PI*2);c.arc(ex,ey,r*0.24,0,Math.PI*2);c.fill();
+  c.fillStyle='#fff';
+  c.beginPath();c.arc(-ex,ey,r*0.17,0,Math.PI*2);c.arc(ex,ey,r*0.17,0,Math.PI*2);c.fill();
+  c.fillStyle='#111';
+  c.beginPath();c.arc(-ex,ey+1,r*0.09,0,Math.PI*2);c.arc(ex,ey+1,r*0.09,0,Math.PI*2);c.fill();
+  // smile
+  c.strokeStyle='#14532d';c.lineWidth=2;c.beginPath();c.arc(0,-r*0.05,r*0.4,0.35,Math.PI-0.35);c.stroke();
+  // cheeks
+  c.fillStyle='rgba(242,167,184,.5)';
+  c.beginPath();c.arc(-r*0.5,r*0.08,r*0.13,0,Math.PI*2);c.arc(r*0.5,r*0.08,r*0.13,0,Math.PI*2);c.fill();
+  c.restore();
+}
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  drawBackground();
+  var i,r;
+  for(i=0;i<coins.length;i++)drawCoin(coins[i]);
+  for(var key in blockMap)drawBlock(blockMap[key]);
+  for(r in lanes)for(i=0;i<lanes[r].cars.length;i++)drawCar(lanes[r],lanes[r].cars[i]);
+  if(state!=='select'){
+    var blink=respawnT>0&&(Math.floor(time*10)%2===0);
+    if(!blink){
+      var lift=0;
+      if(hero==='frog'&&player.hop)lift=Math.sin(Math.min(1,player.hop.t/player.hop.dur)*Math.PI)*7;
+      if(hero==='hamster')drawHamster(ctx,player.x*TILE,player.y*TILE,TILE*0.46,player.rot);
+      else drawFrog(ctx,player.x*TILE,player.y*TILE,TILE*0.44,lift);
+    }
+    // facing tick
+    ctx.fillStyle='rgba(255,255,255,.85)';
+    ctx.beginPath();ctx.arc(player.x*TILE+player.face.x*TILE*0.52,player.y*TILE+player.face.y*TILE*0.52,3,0,Math.PI*2);ctx.fill();
+  }
+  for(i=0;i<sparks.length;i++){var s=sparks[i];ctx.globalAlpha=Math.max(0,s.l);ctx.fillStyle=s.c;ctx.fillRect(s.x-2.5,s.y-2.5,5,5);}
+  ctx.globalAlpha=1;
+  for(i=0;i<popups.length;i++){var p=popups[i];ctx.globalAlpha=Math.max(0,1-p.t/0.9);ctx.fillStyle=p.color;ctx.font='900 14px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(p.text,p.x,p.y);}
+  ctx.globalAlpha=1;
+  if(banner&&state!=='select'){
+    ctx.font='900 19px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
+    var tw=ctx.measureText(banner.text).width+34;
+    ctx.fillStyle='rgba(5,5,12,.82)';rr(W/2-tw/2,64,tw,38,19);ctx.fill();
+    ctx.lineWidth=2;ctx.strokeStyle=GOLD;rr(W/2-tw/2,64,tw,38,19);ctx.stroke();
+    ctx.fillStyle=CREAM;ctx.fillText(banner.text,W/2,84);
+  }
+  if(state==='paused'){
+    ctx.fillStyle='rgba(5,5,12,.6)';ctx.fillRect(0,0,W,H);
+    ctx.fillStyle=CREAM;ctx.font='900 30px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText('⏸ PAUSED',W/2,H/2);
+  }
+}
+var last=0;
+function loop(t){
+  if(t!==undefined){var dt=last?Math.min(0.033,(t-last)/1000):0;last=t;if(state!=='paused')update(dt);}
+  draw();
+  requestAnimationFrame(loop);
+}
+// ---------- input ----------
+var KEYMAP={arrowup:'up',w:'up',arrowdown:'down',s:'down',arrowleft:'left',a:'left',arrowright:'right',d:'right'};
+window.addEventListener('keydown',function(e){
+  var k=e.key.toLowerCase();
+  if(k===' '||k.indexOf('arrow')===0)e.preventDefault();
+  if(k===' '){
+    if(state==='playing')buildBlock();
+    else if(state==='over')startGame(hero);
+    return;
+  }
+  if(k==='p'&&(state==='playing'||state==='paused')){state=state==='paused'?'playing':'paused';return;}
+  var d=KEYMAP[k];if(!d)return;
+  if(hero==='frog'&&state==='playing'&&!e.repeat)pressDir(d);
+  keys[d]=true;
+});
+window.addEventListener('keyup',function(e){
+  var d=KEYMAP[e.key.toLowerCase()];if(d)keys[d]=false;
+});
+document.querySelectorAll('.dbtn').forEach(function(b){
+  var d=b.getAttribute('data-dir');
+  b.addEventListener('pointerdown',function(e){e.preventDefault();keys[d]=true;pressDir(d);});
+  function off(e){keys[d]=false;}
+  b.addEventListener('pointerup',off);b.addEventListener('pointerleave',off);b.addEventListener('pointercancel',off);
+});
+document.getElementById('buildBtn').addEventListener('pointerdown',function(e){e.preventDefault();buildBlock();});
+document.getElementById('pauseBtn').addEventListener('click',function(){
+  if(state==='playing')state='paused';else if(state==='paused')state='playing';
+});
+// swipe on the board
+var touchStart=null;
+cv.addEventListener('touchstart',function(e){var t=e.changedTouches[0];touchStart={x:t.clientX,y:t.clientY};},{passive:true});
+cv.addEventListener('touchend',function(e){
+  if(!touchStart)return;
+  var t=e.changedTouches[0],dx=t.clientX-touchStart.x,dy=t.clientY-touchStart.y;touchStart=null;
+  if(Math.max(Math.abs(dx),Math.abs(dy))<24)return;
+  var d=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up');
+  if(state!=='playing')return;
+  if(hero==='frog')pressDir(d);
+  else{keys[d]=true;setTimeout(function(){keys[d]=false;},170);}
+},{passive:true});
+document.getElementById('heroHamster').addEventListener('click',function(){startGame('hamster');});
+document.getElementById('heroFrog').addEventListener('click',function(){startGame('frog');});
+ovBtn.addEventListener('click',function(){startGame(hero);});
+ovHeroBtn.addEventListener('click',function(){showSelect();});
+// hero previews
+(function(){
+  var ph=document.getElementById('prevHamster').getContext('2d');
+  drawHamster(ph,42,44,30,0.6);
+  var pf=document.getElementById('prevFrog').getContext('2d');
+  drawFrog(pf,42,46,32,0);
+})();
+setupLevel(1);
+updateHUD();
+loop();
+})();
+</script>
+</body></html>
