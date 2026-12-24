@@ -32,6 +32,15 @@ canvas{display:block;width:100%;height:auto;background:#0b0b14;border:2px solid 
 .howto b{color:#d8b96a}
 a{color:#d8b96a}
 .foot{margin-top:22px;font-size:14px}
+.modes{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.modebtn{background:#1c1a16;border:2px solid #8a7f63;border-radius:999px;color:#f2ead8;font-weight:800;padding:10px 18px;font-size:15px;cursor:pointer;font-family:inherit}
+.modebtn.active{background:#d8b96a;color:#111;border-color:#d8b96a}
+.dpad.sm{grid-template-columns:repeat(3,46px);grid-template-rows:repeat(2,46px);gap:5px}
+.dpad.sm .dbtn{font-size:18px;border-radius:12px}
+.cluster{display:flex;flex-direction:column;align-items:center;gap:7px}
+.who{font-weight:900;font-size:12px;letter-spacing:.06em}
+.who.p1{color:#d8b96a}.who.p2{color:#57c7b8}
+.cluster .build{padding:10px 14px;font-size:14px;width:100%}
 </style><link rel="canonical" href="https://jeffgurd888.github.io/feral-global-media/hamster-traffic.html">
 <meta property="og:type" content="website">
 <meta property="og:title" content="🐹 Hamster Traffic | Feral Global Media">
@@ -42,25 +51,35 @@ a{color:#d8b96a}
 <p class="tag">FERAL TOYS · A NEW ARCADE PUZZLE ADVENTURE</p>
 <h1>🐹 HAMSTER TRAFFIC</h1>
 <p class="sub"><b>Build · Dodge · Collect · Win!</b> Cross the traffic, grab the coins, spend them on blocks, and reach the goal flag.</p>
-<div class="hud"><div>SCORE <span id="score">0</span></div><div>LEVEL <span id="level">1</span></div><div>LIVES <span id="lives">3</span></div><div>COINS <span id="coins">0</span></div><div>BLOCKS <span id="blocks">0</span></div></div>
+<div class="hud"><div id="teamTag" style="display:none">🤝 TEAM</div><div>SCORE <span id="score">0</span></div><div>LEVEL <span id="level">1</span></div><div>LIVES <span id="lives">3</span></div><div>COINS <span id="coins">0</span></div><div>BLOCKS <span id="blocks">0</span></div></div>
 <div class="stage">
 <canvas id="game" width="440" height="640"></canvas>
 <div class="overlay" id="ovSelect">
-<h2>CHOOSE YOUR HERO!</h2>
+<h2>CHOOSE YOUR MODE!</h2>
+<div class="modes">
+<button class="modebtn active" id="modeSolo">1 PLAYER</button>
+<button class="modebtn" id="modeCoop">👥 2 PLAYER CO-OP</button>
+</div>
+<div id="coopPick" style="display:none">
+<p>🐸 <b>P2 = FROG builds the path.</b> 🐹 <b>P1 = BALL follows it and collects the coins.</b> The ball's coins earn the blocks — the frog spends them building the ball's road. Shared <b>3 team lives</b>, and the level only clears when <b>BOTH</b> heroes stand on the GOAL row together. Two players, one phone, one team.</p>
+<button class="btn" id="startCoop">▶ START CO-OP</button>
+</div>
+<div id="soloPick">
 <div class="heroes">
 <button class="hero" id="heroHamster"><canvas id="prevHamster" width="84" height="84"></canvas><b>HAMSTER</b><small>Rolls in his ball — smooth, continuous movement. Hold a direction and roll.</small></button>
 <button class="hero" id="heroFrog"><canvas id="prevFrog" width="84" height="84"></canvas><b>FROG</b><small>Hops tile to tile, classic style. One tap, one hop. Precise and brave.</small></button>
 </div>
 <p>Cross from the sidewalk at the bottom to the <b>GOAL</b> flag at the top. Don't get flattened.</p>
 </div>
+</div>
 <div class="overlay" id="ovMsg" style="display:none">
 <h2 id="ovTitle">🐹 HAMSTER TRAFFIC</h2>
 <p id="ovText"></p>
 <button class="btn" id="ovBtn">▶ PLAY</button>
-<button class="btn ghost" id="ovHeroBtn">CHOOSE HERO</button>
+<button class="btn ghost" id="ovHeroBtn">↩ CHANGE MODE / HERO</button>
 </div>
 </div>
-<div class="controls">
+<div class="controls" id="controlsSolo">
 <div class="dpad">
 <button class="dbtn up" data-dir="up" aria-label="Up">▲</button>
 <button class="dbtn left" data-dir="left" aria-label="Left">◀</button>
@@ -72,10 +91,33 @@ a{color:#d8b96a}
 <button class="pause" id="pauseBtn">⏸ PAUSE</button>
 </div>
 </div>
+<div class="controls" id="controlsCoop" style="display:none">
+<div class="cluster">
+<div class="who p1">P1 🐹 HAMSTER</div>
+<div class="dpad sm">
+<button class="dbtn up" data-p="1" data-dir="up" aria-label="P1 Up">▲</button>
+<button class="dbtn left" data-p="1" data-dir="left" aria-label="P1 Left">◀</button>
+<button class="dbtn down" data-p="1" data-dir="down" aria-label="P1 Down">▼</button>
+<button class="dbtn right" data-p="1" data-dir="right" aria-label="P1 Right">▶</button>
+</div>
+</div>
+<button class="pause" id="pauseBtn2">⏸</button>
+<div class="cluster">
+<div class="who p2">P2 🐸 FROG</div>
+<div class="dpad sm">
+<button class="dbtn up" data-p="2" data-dir="up" aria-label="P2 Up">▲</button>
+<button class="dbtn left" data-p="2" data-dir="left" aria-label="P2 Left">◀</button>
+<button class="dbtn down" data-p="2" data-dir="down" aria-label="P2 Down">▼</button>
+<button class="dbtn right" data-p="2" data-dir="right" aria-label="P2 Right">▶</button>
+</div>
+<button class="build" data-p="2">🧱 BUILD</button>
+</div>
+</div>
 <div class="howto">
 <p style="margin-top:0"><b>How it plays:</b> start on the sidewalk at the bottom and cross to the <b>GOAL</b> row at the top. Traffic lanes run both ways and get faster every level; the dark green rows are safe medians. Reaching the goal scores <b>+100</b> and starts the next, meaner level. Getting hit costs a life — you have <b>3</b>.</p>
 <p><b>Coins &amp; blocks:</b> every coin is <b>+10</b>. Every <b>5 coins</b> earns you <b>1 block</b>. Press <b>SPACE</b> or tap <b>BUILD BLOCK</b> to drop a block on the tile directly ahead of you. A placed block is a safe tile you can stand on — and a car that runs into one <b>crashes and stops for 2 seconds</b>, which eats the block. Build your own path across the highway.</p>
-<p style="margin-bottom:0"><b>Controls:</b> arrow keys / WASD · on-screen D-pad · swipe on the board. <b>Hamster</b> rolls smoothly while you hold a direction; <b>Frog</b> hops one tile per tap. Space = build · P = pause.</p>
+<p><b>👥 2 Player Co-Op:</b> pick <b>2 PLAYER CO-OP</b> on the start screen and both heroes take the board together on one phone, with split jobs: <b>FROG builds the path. BALL follows it and collects the coins. Both reach the GOAL together.</b> Only the <b>Frog (P2)</b> can place blocks; only the <b>Hamster Ball (P1)</b> can collect coins — coins the frog hops past stay on the road for the ball. Every <b>5 coins the ball collects</b> earns <b>1 block</b> into the shared pool, and the frog spends it building the ball's next stretch of safe road. The <b>3 lives are shared by the team</b>: if one hero gets hit, only that hero respawns at the start — but the life comes out of the team pool. The level clears only when <b>both heroes are standing on the GOAL row at the same time</b> — the first one there waits for their partner.</p>
+<p style="margin-bottom:0"><b>Controls:</b> Solo — arrow keys / WASD · on-screen D-pad · swipe on the board; Space = build · P = pause. Co-Op — <b>P1 (Hamster Ball):</b> WASD to roll, left touch pad — the ball doesn't build, it collects. <b>P2 (Frog):</b> arrow keys to hop, ENTER or / to build, right touch pad with its BUILD button. <b>Hamster</b> rolls smoothly while you hold a direction; <b>Frog</b> hops one tile per tap.</p>
 </div>
 <p class="foot">More from the arcade: <a href="duel-360.html">🌀 Duel 360</a> · <a href="breakout-360.html">🧱 Breakout 360</a> · <a href="infinite-pong.html">🏓 Infinite Pong</a></p>
 <p class="feral-date" style="opacity:.75;font-size:14px">Schoolcraft, Michigan · <span data-feral-date>Today</span> · date auto-updates — never a stale page.</p>
@@ -101,14 +143,23 @@ var scoreEl=document.getElementById('score'),lvlEl=document.getElementById('leve
     ovSelect=document.getElementById('ovSelect'),ovMsg=document.getElementById('ovMsg'),
     ovTitle=document.getElementById('ovTitle'),ovText=document.getElementById('ovText'),
     ovBtn=document.getElementById('ovBtn'),ovHeroBtn=document.getElementById('ovHeroBtn');
+var teamTag=document.getElementById('teamTag'),
+    controlsSolo=document.getElementById('controlsSolo'),controlsCoop=document.getElementById('controlsCoop');
 var state='select'; // select | playing | goal | over | paused
-var hero='hamster';
+var hero='hamster',mode='solo'; // mode: solo | coop
 var score=0,level=1,lives=3,blocks=0,coinTotal=0,blockSeq=0;
 var lanes={},coins=[],blockMap={},popups=[],sparks=[];
-var player=null,keys={},banner=null,goalT=0,respawnT=0,time=0;
+var players=[],keys={},keys1={},banner=null,goalT=0,time=0;
 var DIRS={up:{x:0,y:-1},down:{x:0,y:1},left:{x:-1,y:0},right:{x:1,y:0}};
-function newPlayer(){return {x:5.5,y:15.5,face:{x:0,y:-1},hop:null,pending:null,rot:0};}
-player=newPlayer();
+function newPlayer(col,kind){return {x:col,y:15.5,kind:kind,face:{x:0,y:-1},hop:null,pending:null,rot:0,respawnT:0,atGoal:false,startCol:col,keys:null};}
+function makePlayers(){
+  if(mode==='coop'){
+    var a=newPlayer(4.5,'hamster');a.keys=keys1;
+    var b=newPlayer(6.5,'frog');
+    return [a,b];
+  }
+  var p=newPlayer(5.5,hero);p.keys=keys;return [p];
+}
 function updateHUD(){
   scoreEl.textContent=score;lvlEl.textContent=level;livEl.textContent=lives;
   coinEl.textContent=coinTotal;blkEl.textContent=blocks;buildN.textContent=blocks;
@@ -149,15 +200,31 @@ function setupLevel(lv){
   lanes={};
   for(var r=1;r<ROWS-1;r++)if(ROWTYPE[r]==='lane')lanes[r]=makeLane(r,lv);
   coins=genCoins();blockMap={};blocks=0;coinTotal=0;blockSeq=0;
-  player=newPlayer();respawnT=0;goalT=0;
+  players=makePlayers();goalT=0;
   updateHUD();
 }
+function applyModeUI(){
+  teamTag.style.display=mode==='coop'?'':'none';
+  controlsSolo.style.display=mode==='coop'?'none':'flex';
+  controlsCoop.style.display=mode==='coop'?'flex':'none';
+}
+function setMode(m){
+  mode=m;
+  document.getElementById('modeSolo').className='modebtn'+(m==='solo'?' active':'');
+  document.getElementById('modeCoop').className='modebtn'+(m==='coop'?' active':'');
+  document.getElementById('soloPick').style.display=m==='solo'?'':'none';
+  document.getElementById('coopPick').style.display=m==='coop'?'':'none';
+  applyModeUI();
+}
 function startGame(h){
-  hero=h;score=0;level=1;lives=3;
+  if(h){hero=h;mode='solo';}
+  score=0;level=1;lives=3;
+  applyModeUI();
   setupLevel(1);
   ovSelect.style.display='none';ovMsg.style.display='none';
-  state='playing';setBanner('LEVEL 1 — REACH THE GOAL!',1.2);
+  state='playing';setBanner(mode==='coop'?'LEVEL 1 — BOTH HEROES TO THE GOAL!':'LEVEL 1 — REACH THE GOAL!',1.2);
 }
+function startCoop(){mode='coop';startGame(null);}
 function showSelect(){
   state='select';
   ovMsg.style.display='none';ovSelect.style.display='flex';
@@ -165,7 +232,9 @@ function showSelect(){
 function gameOver(){
   state='over';
   ovTitle.textContent='💥 GAME OVER';
-  ovText.textContent='The traffic wins this round. Final score: '+score+' · Level reached: '+level+'. The hamster believes in you anyway.';
+  ovText.textContent=mode==='coop'
+    ?'The traffic wins this round. Team final score: '+score+' · Level reached: '+level+'. Hamster and Frog believe in you anyway.'
+    :'The traffic wins this round. Final score: '+score+' · Level reached: '+level+'. The hamster believes in you anyway.';
   ovBtn.textContent='↻ PLAY AGAIN';
   ovMsg.style.display='flex';
 }
@@ -174,10 +243,11 @@ function carOverlapsTile(car,rowY,c){
   var x0=c*TILE,x1=x0+TILE;
   return car.x<x1&&car.x+car.len>x0;
 }
-function buildBlock(){
-  if(state!=='playing'||blocks<=0||respawnT>0)return;
-  var pc=Math.floor(player.x),pr=Math.floor(player.y);
-  var tc=pc+player.face.x,tr=pr+player.face.y;
+function buildBlock(pl){
+  if(state!=='playing'||blocks<=0||!pl||pl.respawnT>0)return;
+  if(mode==='coop'&&pl.kind!=='frog')return; // co-op: the FROG is the path-maker
+  var pc=Math.floor(pl.x),pr=Math.floor(pl.y);
+  var tc=pc+pl.face.x,tr=pr+pl.face.y;
   if(tc<0||tc>=COLS||tr<1||tr>ROWS-2)return;
   var key=tileKey(tc,tr);
   if(blockMap[key])return;
@@ -224,89 +294,93 @@ function updateCar(lane,car,dt){
   if(lane.dir>0&&car.x>W+80)car.x=-car.len-40-Math.random()*60;
   if(lane.dir<0&&car.x+car.len<-80)car.x=W+40+Math.random()*60;
 }
-function die(){
+function die(pl){
   lives--;updateHUD();
-  burst(player.x*TILE,player.y*TILE,'#ff4f4f');
+  burst(pl.x*TILE,pl.y*TILE,'#ff4f4f');
   if(lives<=0){gameOver();return;}
-  popup(player.x*TILE,player.y*TILE-14,'OUCH!','#ff4f4f');
-  player=newPlayer();respawnT=0.9;
+  popup(pl.x*TILE,pl.y*TILE-14,'OUCH!','#ff4f4f');
+  var np=newPlayer(pl.startCol,pl.kind);np.keys=pl.keys;np.respawnT=0.9;
+  players[players.indexOf(pl)]=np;
   setBanner('OUCH! '+lives+(lives===1?' LIFE':' LIVES')+' LEFT',1.0);
 }
-function reachGoal(){
+function reachGoal(pl){
   score+=100;updateHUD();
-  burst(player.x*TILE,TILE/2,'#7dff6b');
-  popup(player.x*TILE,TILE+16,'GOAL! +100','#7dff6b');
+  burst(pl.x*TILE,TILE/2,'#7dff6b');
+  popup(pl.x*TILE,TILE+16,'GOAL! +100','#7dff6b');
   state='goal';goalT=1.15;
-  setBanner('🏁 GOAL! +100',1.1);
+  setBanner(mode==='coop'?'🏁 TEAM GOAL! +100':'🏁 GOAL! +100',1.1);
 }
-function checkPlayer(){
-  var pr=Math.floor(player.y),pc=Math.floor(player.x);
-  if(pr===0){reachGoal();return;}
-  // coins
-  for(var i=coins.length-1;i>=0;i--){
-    var cn=coins[i];
-    if(cn.col===pc&&cn.row===pr){
-      coins.splice(i,1);score+=10;coinTotal++;
-      popup(pc*TILE+TILE/2,pr*TILE+8,'+10','#ffe14d');
-      if(coinTotal%5===0){blocks++;popup(pc*TILE+TILE/2,pr*TILE-12,'+1 BLOCK!','#57c7b8');}
-      updateHUD();
+function checkPlayer(pl){
+  var pr=Math.floor(pl.y),pc=Math.floor(pl.x);
+  pl.atGoal=(pr===0);
+  if(pr===0){if(mode==='solo')reachGoal(pl);return;}
+  // coins (co-op: only the HAMSTER collects — the frog hops past them, they stay for the ball)
+  if(mode==='solo'||pl.kind==='hamster'){
+    for(var i=coins.length-1;i>=0;i--){
+      var cn=coins[i];
+      if(cn.col===pc&&cn.row===pr){
+        coins.splice(i,1);score+=10;coinTotal++;
+        popup(pc*TILE+TILE/2,pr*TILE+8,'+10','#ffe14d');
+        if(coinTotal%5===0){blocks++;popup(pc*TILE+TILE/2,pr*TILE-12,'+1 BLOCK!','#57c7b8');}
+        updateHUD();
+      }
     }
   }
   if(ROWTYPE[pr]!=='lane')return;
   if(blockMap[tileKey(pc,pr)])return; // standing on a block = safe
   var lane=lanes[pr];if(!lane)return;
-  var cx=player.x*TILE,cy=player.y*TILE,rad=TILE*0.32;
+  var cx=pl.x*TILE,cy=pl.y*TILE,rad=TILE*0.32;
   for(var j=0;j<lane.cars.length;j++){
     var car=lane.cars[j];
     var ry0=pr*TILE+5,ry1=ry0+TILE-10;
     var qx=Math.max(car.x,Math.min(cx,car.x+car.len));
     var qy=Math.max(ry0,Math.min(cy,ry1));
     var dx=cx-qx,dy=cy-qy;
-    if(dx*dx+dy*dy<rad*rad){die();return;}
+    if(dx*dx+dy*dy<rad*rad){die(pl);return;}
   }
 }
-function tryHop(dx,dy){
-  if(player.hop){player.pending={x:dx,y:dy};return;}
-  var pc=Math.floor(player.x),pr=Math.floor(player.y);
+function tryHop(pl,dx,dy){
+  if(pl.hop){pl.pending={x:dx,y:dy};return;}
+  var pc=Math.floor(pl.x),pr=Math.floor(pl.y);
   var tc=pc+dx,tr=pr+dy;
   if(tc<0||tc>=COLS||tr<0||tr>=ROWS)return;
-  player.face={x:dx,y:dy};
-  player.hop={fx:pc+0.5,fy:pr+0.5,tx:tc+0.5,ty:tr+0.5,t:0,dur:0.13};
+  pl.face={x:dx,y:dy};
+  pl.hop={fx:pc+0.5,fy:pr+0.5,tx:tc+0.5,ty:tr+0.5,t:0,dur:0.13};
 }
-function pressDir(d){
-  var v=DIRS[d];if(!v)return;
+function pressDir(pl,d){
+  var v=DIRS[d];if(!v||!pl)return;
   if(state!=='playing')return;
-  if(hero==='frog')tryHop(v.x,v.y);
+  if(pl.kind==='frog')tryHop(pl,v.x,v.y);
 }
-function updatePlayer(dt){
-  if(respawnT>0){respawnT-=dt;return;}
-  if(hero==='hamster'){
-    var vx=0,vy=0;
-    if(keys.left)vx-=1;if(keys.right)vx+=1;
-    if(keys.up)vy-=1;if(keys.down)vy+=1;
+function updatePlayer(pl,dt){
+  if(pl.respawnT>0){pl.respawnT-=dt;return;}
+  if(pl.kind==='hamster'){
+    var vx=0,vy=0,kk=pl.keys||{};
+    if(kk.left)vx-=1;if(kk.right)vx+=1;
+    if(kk.up)vy-=1;if(kk.down)vy+=1;
     if(vx||vy){
       var m=Math.hypot(vx,vy);vx/=m;vy/=m;
       var sp=4.3;
-      player.x+=vx*sp*dt;player.y+=vy*sp*dt;
-      player.rot+=vx*sp*dt*1.6;
-      if(Math.abs(vx)>Math.abs(vy))player.face={x:vx>0?1:-1,y:0};
-      else player.face={x:0,y:vy>0?1:-1};
+      pl.x+=vx*sp*dt;pl.y+=vy*sp*dt;
+      pl.rot+=vx*sp*dt*1.6;
+      if(Math.abs(vx)>Math.abs(vy))pl.face={x:vx>0?1:-1,y:0};
+      else pl.face={x:0,y:vy>0?1:-1};
     }
-    player.x=Math.max(0.5,Math.min(COLS-0.5,player.x));
-    player.y=Math.max(0.5,Math.min(ROWS-0.5,player.y));
+    pl.x=Math.max(0.5,Math.min(COLS-0.5,pl.x));
+    pl.y=Math.max(0.5,Math.min(ROWS-0.5,pl.y));
   }else{
-    if(player.hop){
-      var hp=player.hop;hp.t+=dt;
+    if(pl.hop){
+      var hp=pl.hop;hp.t+=dt;
       var k=Math.min(1,hp.t/hp.dur);
-      player.x=hp.fx+(hp.tx-hp.fx)*k;
-      player.y=hp.fy+(hp.ty-hp.fy)*k;
+      pl.x=hp.fx+(hp.tx-hp.fx)*k;
+      pl.y=hp.fy+(hp.ty-hp.fy)*k;
       if(k>=1){
-        player.hop=null;
-        if(player.pending){var p=player.pending;player.pending=null;tryHop(p.x,p.y);}
+        pl.hop=null;
+        if(pl.pending){var p=pl.pending;pl.pending=null;tryHop(pl,p.x,p.y);}
       }
     }
   }
-  checkPlayer();
+  checkPlayer(pl);
 }
 function update(dt){
   time+=dt;
@@ -322,7 +396,8 @@ function update(dt){
   }
   if(state!=='playing')return;
   for(var r2 in lanes)for(var c2=0;c2<lanes[r2].cars.length;c2++)updateCar(lanes[r2],lanes[r2].cars[c2],dt);
-  updatePlayer(dt);
+  for(var pi=0;pi<players.length;pi++)updatePlayer(players[pi],dt);
+  if(mode==='coop'&&state==='playing'&&players.length===2&&players[0].atGoal&&players[1].atGoal)reachGoal(players[0]);
 }
 // ---------- drawing ----------
 function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
@@ -457,16 +532,36 @@ function draw(){
   for(var key in blockMap)drawBlock(blockMap[key]);
   for(r in lanes)for(i=0;i<lanes[r].cars.length;i++)drawCar(lanes[r],lanes[r].cars[i]);
   if(state!=='select'){
-    var blink=respawnT>0&&(Math.floor(time*10)%2===0);
-    if(!blink){
-      var lift=0;
-      if(hero==='frog'&&player.hop)lift=Math.sin(Math.min(1,player.hop.t/player.hop.dur)*Math.PI)*7;
-      if(hero==='hamster')drawHamster(ctx,player.x*TILE,player.y*TILE,TILE*0.46,player.rot);
-      else drawFrog(ctx,player.x*TILE,player.y*TILE,TILE*0.44,lift);
+    for(var pi2=0;pi2<players.length;pi2++){
+      var pl=players[pi2];
+      var blink=pl.respawnT>0&&(Math.floor(time*10)%2===0);
+      if(!blink){
+        var lift=0;
+        if(pl.kind==='frog'&&pl.hop)lift=Math.sin(Math.min(1,pl.hop.t/pl.hop.dur)*Math.PI)*7;
+        if(pl.kind==='hamster')drawHamster(ctx,pl.x*TILE,pl.y*TILE,TILE*0.46,pl.rot);
+        else drawFrog(ctx,pl.x*TILE,pl.y*TILE,TILE*0.44,lift);
+        // facing tick
+        ctx.fillStyle='rgba(255,255,255,.85)';
+        ctx.beginPath();ctx.arc(pl.x*TILE+pl.face.x*TILE*0.52,pl.y*TILE+pl.face.y*TILE*0.52,3,0,Math.PI*2);ctx.fill();
+        if(mode==='coop'){
+          // P1 / P2 tag above the hero
+          var tag=pi2===0?'P1':'P2',tagC=pi2===0?GOLD:'#57c7b8';
+          ctx.font='900 10px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
+          var tagW=ctx.measureText(tag).width+10;
+          ctx.fillStyle=tagC;rr(pl.x*TILE-tagW/2,pl.y*TILE-TILE*0.82,tagW,14,7);ctx.fill();
+          ctx.fillStyle='#111';ctx.fillText(tag,pl.x*TILE,pl.y*TILE-TILE*0.82+7);
+          // arrived and waiting for the partner
+          if(pl.atGoal&&players.length===2&&!players[1-pi2].atGoal){
+            var wtxt='⏳ WAITING FOR PARTNER';
+            ctx.font='900 10px system-ui';
+            var wW=ctx.measureText(wtxt).width+12;
+            var wx=Math.max(wW/2,Math.min(W-wW/2,pl.x*TILE));
+            ctx.fillStyle='rgba(5,5,12,.85)';rr(wx-wW/2,pl.y*TILE-TILE*1.38,wW,16,8);ctx.fill();
+            ctx.fillStyle=CREAM;ctx.fillText(wtxt,wx,pl.y*TILE-TILE*1.38+8);
+          }
+        }
+      }
     }
-    // facing tick
-    ctx.fillStyle='rgba(255,255,255,.85)';
-    ctx.beginPath();ctx.arc(player.x*TILE+player.face.x*TILE*0.52,player.y*TILE+player.face.y*TILE*0.52,3,0,Math.PI*2);ctx.fill();
   }
   for(i=0;i<sparks.length;i++){var s=sparks[i];ctx.globalAlpha=Math.max(0,s.l);ctx.fillStyle=s.c;ctx.fillRect(s.x-2.5,s.y-2.5,5,5);}
   ctx.globalAlpha=1;
@@ -493,29 +588,64 @@ function loop(t){
 }
 // ---------- input ----------
 var KEYMAP={arrowup:'up',w:'up',arrowdown:'down',s:'down',arrowleft:'left',a:'left',arrowright:'right',d:'right'};
+var WASD={w:'up',s:'down',a:'left',d:'right'};
+var ARROWS={arrowup:'up',arrowdown:'down',arrowleft:'left',arrowright:'right'};
 window.addEventListener('keydown',function(e){
   var k=e.key.toLowerCase();
-  if(k===' '||k.indexOf('arrow')===0)e.preventDefault();
+  if(k===' '||k.indexOf('arrow')===0||(mode==='coop'&&k==='/'))e.preventDefault();
+  if(k==='p'&&(state==='playing'||state==='paused')){state=state==='paused'?'playing':'paused';return;}
+  if(mode==='coop'){
+    if(k===' '||k==='g'){
+      if(state==='playing')buildBlock(players[0]);
+      else if(state==='over')startCoop();
+      return;
+    }
+    if(k==='enter'||k==='/'){
+      if(state==='playing')buildBlock(players[1]);
+      else if(state==='over')startCoop();
+      return;
+    }
+    var d1=WASD[k];if(d1){keys1[d1]=true;return;}
+    var d2=ARROWS[k];if(d2){if(state==='playing'&&!e.repeat)pressDir(players[1],d2);return;}
+    return;
+  }
   if(k===' '){
-    if(state==='playing')buildBlock();
+    if(state==='playing')buildBlock(players[0]);
     else if(state==='over')startGame(hero);
     return;
   }
-  if(k==='p'&&(state==='playing'||state==='paused')){state=state==='paused'?'playing':'paused';return;}
   var d=KEYMAP[k];if(!d)return;
-  if(hero==='frog'&&state==='playing'&&!e.repeat)pressDir(d);
+  if(hero==='frog'&&state==='playing'&&!e.repeat)pressDir(players[0],d);
   keys[d]=true;
 });
 window.addEventListener('keyup',function(e){
-  var d=KEYMAP[e.key.toLowerCase()];if(d)keys[d]=false;
+  var k=e.key.toLowerCase();
+  var d1=WASD[k];if(d1)keys1[d1]=false;
+  var d=KEYMAP[k];if(d)keys[d]=false;
 });
-document.querySelectorAll('.dbtn').forEach(function(b){
+document.querySelectorAll('#controlsSolo .dbtn').forEach(function(b){
   var d=b.getAttribute('data-dir');
-  b.addEventListener('pointerdown',function(e){e.preventDefault();keys[d]=true;pressDir(d);});
+  b.addEventListener('pointerdown',function(e){e.preventDefault();keys[d]=true;pressDir(players[0],d);});
   function off(e){keys[d]=false;}
   b.addEventListener('pointerup',off);b.addEventListener('pointerleave',off);b.addEventListener('pointercancel',off);
 });
-document.getElementById('buildBtn').addEventListener('pointerdown',function(e){e.preventDefault();buildBlock();});
+document.getElementById('buildBtn').addEventListener('pointerdown',function(e){e.preventDefault();buildBlock(players[0]);});
+document.querySelectorAll('#controlsCoop .dbtn').forEach(function(b){
+  var d=b.getAttribute('data-dir'),pn=+b.getAttribute('data-p');
+  b.addEventListener('pointerdown',function(e){e.preventDefault();
+    if(pn===1)keys1[d]=true;
+    else pressDir(players[1],d);
+  });
+  function off(e){if(pn===1)keys1[d]=false;}
+  b.addEventListener('pointerup',off);b.addEventListener('pointerleave',off);b.addEventListener('pointercancel',off);
+});
+document.querySelectorAll('#controlsCoop .build').forEach(function(b){
+  var pn=+b.getAttribute('data-p');
+  b.addEventListener('pointerdown',function(e){e.preventDefault();buildBlock(players[pn-1]);});
+});
+document.getElementById('pauseBtn2').addEventListener('click',function(){
+  if(state==='playing')state='paused';else if(state==='paused')state='playing';
+});
 document.getElementById('pauseBtn').addEventListener('click',function(){
   if(state==='playing')state='paused';else if(state==='paused')state='playing';
 });
@@ -527,13 +657,16 @@ cv.addEventListener('touchend',function(e){
   var t=e.changedTouches[0],dx=t.clientX-touchStart.x,dy=t.clientY-touchStart.y;touchStart=null;
   if(Math.max(Math.abs(dx),Math.abs(dy))<24)return;
   var d=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up');
-  if(state!=='playing')return;
-  if(hero==='frog')pressDir(d);
+  if(state!=='playing'||mode!=='solo')return;
+  if(hero==='frog')pressDir(players[0],d);
   else{keys[d]=true;setTimeout(function(){keys[d]=false;},170);}
 },{passive:true});
 document.getElementById('heroHamster').addEventListener('click',function(){startGame('hamster');});
 document.getElementById('heroFrog').addEventListener('click',function(){startGame('frog');});
-ovBtn.addEventListener('click',function(){startGame(hero);});
+document.getElementById('modeSolo').addEventListener('click',function(){setMode('solo');});
+document.getElementById('modeCoop').addEventListener('click',function(){setMode('coop');});
+document.getElementById('startCoop').addEventListener('click',function(){startCoop();});
+ovBtn.addEventListener('click',function(){if(mode==='coop')startCoop();else startGame(hero);});
 ovHeroBtn.addEventListener('click',function(){showSelect();});
 // hero previews
 (function(){
