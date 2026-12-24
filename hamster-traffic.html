@@ -114,7 +114,7 @@ a{color:#d8b96a}
 </div>
 </div>
 <div class="howto">
-<p style="margin-top:0"><b>How it plays:</b> start on the sidewalk at the bottom and cross to the <b>GOAL</b> row at the top. Traffic lanes run both ways and get faster every level; the dark green rows are safe medians. Reaching the goal scores <b>+100</b> and starts the next, meaner level. Getting hit costs a life — you have <b>3</b>.</p>
+<p style="margin-top:0"><b>How it plays:</b> start on the sidewalk at the bottom and cross to the <b>GOAL</b> row at the top. Traffic lanes run both ways and get faster every level; the start sidewalk and the curb gaps are your only safe spots. Reaching the goal scores <b>+100</b> and starts the next, meaner level. Getting hit costs a life — you have <b>3</b>. <b>The road zigzags — cross each stretch and climb through the gap. It flips every level.</b> Curb rows block the climb except for one glowing gap; the gaps alternate sides, and the GOAL flag waits at the far end of the top stretch.</p>
 <p><b>Coins &amp; blocks:</b> every coin is <b>+10</b>. Every <b>5 coins</b> earns you <b>1 block</b>. Press <b>SPACE</b> or tap <b>BUILD BLOCK</b> to drop a block on the tile directly ahead of you. A placed block is a safe tile you can stand on — and a car that runs into one <b>crashes and stops for 2 seconds</b>, which eats the block. Build your own path across the highway.</p>
 <p><b>👥 2 Player Co-Op:</b> pick <b>2 PLAYER CO-OP</b> on the start screen and both heroes take the board together on one phone, with split jobs: <b>FROG builds the path. BALL follows it and collects the coins. Both reach the GOAL together.</b> Only the <b>Frog (P2)</b> can place blocks; only the <b>Hamster Ball (P1)</b> can collect coins — coins the frog hops past stay on the road for the ball. Every <b>5 coins the ball collects</b> earns <b>1 block</b> into the shared pool, and the frog spends it building the ball's next stretch of safe road. The <b>3 lives are shared by the team</b>: if one hero gets hit, only that hero respawns at the start — but the life comes out of the team pool. The level clears only when <b>both heroes are standing on the GOAL row at the same time</b> — the first one there waits for their partner.</p>
 <p style="margin-bottom:0"><b>Controls:</b> Solo — arrow keys / WASD · on-screen D-pad · swipe on the board; Space = build · P = pause. Co-Op — <b>P1 (Hamster Ball):</b> WASD to roll, left touch pad — the ball doesn't build, it collects. <b>P2 (Frog):</b> arrow keys to hop, ENTER or / to build, right touch pad with its BUILD button. <b>Hamster</b> rolls smoothly while you hold a direction; <b>Frog</b> hops one tile per tap.</p>
@@ -134,9 +134,25 @@ var GOLD='#d8b96a',CREAM='#f2ead8';
 var CARCOLORS=['#e05545','#57c7b8','#7ea8e0','#b48ad8','#ff9f43','#ffe14d','#ff4fd8','#7dff6b'];
 var BLOCKCOLORS=['#e05545','#57c7b8','#7ea8e0','#b48ad8','#7dff6b','#ff9f43','#ff4fd8'];
 var ROWTYPE=[];ROWTYPE[0]='goal';
-var PAT=['lane','lane','median','lane','lane','median','lane','lane','median','lane','lane','median','lane','lane'];
-for(var i=0;i<PAT.length;i++)ROWTYPE[i+1]=PAT[i];
+for(var ri=1;ri<ROWS-1;ri++)ROWTYPE[ri]='lane';
+ROWTYPE[3]='barrier';ROWTYPE[7]='barrier';ROWTYPE[11]='barrier';
 ROWTYPE[15]='start';
+var barriers={}; // row -> {c0,c1} passable columns (barrier gaps + goal zone), set per level
+function computeBarriers(lv){
+  barriers={};
+  var brows=[11,7,3],flip=(lv%2===0)?1:0,i,right;
+  for(i=0;i<brows.length;i++){
+    right=((i+flip)%2===1);
+    barriers[brows[i]]=right?{c0:COLS-2,c1:COLS}:{c0:0,c1:2};
+  }
+  right=((3+flip)%2===1); // the goal zone continues the alternation
+  barriers[0]=right?{c0:COLS-3,c1:COLS}:{c0:0,c1:3};
+}
+function tileBlocked(c,r){
+  if(r!==0&&ROWTYPE[r]!=='barrier')return false;
+  var g=barriers[r];if(!g)return false;
+  return !(c>=g.c0&&c<g.c1);
+}
 var scoreEl=document.getElementById('score'),lvlEl=document.getElementById('level'),
     livEl=document.getElementById('lives'),coinEl=document.getElementById('coins'),
     blkEl=document.getElementById('blocks'),buildN=document.getElementById('buildN'),
@@ -184,9 +200,16 @@ function makeLane(row,lv){
 function genCoins(){
   var out=[];
   for(var r=1;r<ROWS-1;r++){
-    var n=0;
-    if(ROWTYPE[r]==='lane'){n=(Math.random()<0.75?1:0)+(Math.random()<0.3?1:0);}
-    else{n=(Math.random()<0.55?1:0);}
+    if(ROWTYPE[r]==='barrier'){
+      // a coin guards each gap — the zigzag route pays
+      var g=barriers[r];
+      if(g){
+        out.push({col:g.c0,row:r,phase:Math.random()*Math.PI*2});
+        if(g.c1-g.c0>1&&Math.random()<0.5)out.push({col:g.c1-1,row:r,phase:Math.random()*Math.PI*2});
+      }
+      continue;
+    }
+    var n=(Math.random()<0.8?1:0)+(Math.random()<0.35?1:0);
     var used={};
     for(var k=0;k<n;k++){
       var c=Math.floor(Math.random()*COLS);
@@ -197,6 +220,7 @@ function genCoins(){
   return out;
 }
 function setupLevel(lv){
+  computeBarriers(lv);
   lanes={};
   for(var r=1;r<ROWS-1;r++)if(ROWTYPE[r]==='lane')lanes[r]=makeLane(r,lv);
   coins=genCoins();blockMap={};blocks=0;coinTotal=0;blockSeq=0;
@@ -249,6 +273,7 @@ function buildBlock(pl){
   var pc=Math.floor(pl.x),pr=Math.floor(pl.y);
   var tc=pc+pl.face.x,tr=pr+pl.face.y;
   if(tc<0||tc>=COLS||tr<1||tr>ROWS-2)return;
+  if(ROWTYPE[tr]==='barrier')return; // barrier rows are not blockable — the gap is the only crossing
   var key=tileKey(tc,tr);
   if(blockMap[key])return;
   var lane=lanes[tr];
@@ -344,6 +369,7 @@ function tryHop(pl,dx,dy){
   var pc=Math.floor(pl.x),pr=Math.floor(pl.y);
   var tc=pc+dx,tr=pr+dy;
   if(tc<0||tc>=COLS||tr<0||tr>=ROWS)return;
+  if(tileBlocked(tc,tr))return; // curb wall — only the gap crosses
   pl.face={x:dx,y:dy};
   pl.hop={fx:pc+0.5,fy:pr+0.5,tx:tc+0.5,ty:tr+0.5,t:0,dur:0.13};
 }
@@ -360,8 +386,15 @@ function updatePlayer(pl,dt){
     if(kk.up)vy-=1;if(kk.down)vy+=1;
     if(vx||vy){
       var m=Math.hypot(vx,vy);vx/=m;vy/=m;
-      var sp=4.3;
-      pl.x+=vx*sp*dt;pl.y+=vy*sp*dt;
+      var sp=4.3,sx=vx*sp*dt,sy=vy*sp*dt,ox=pl.x,oy=pl.y;
+      pl.x+=sx;pl.y+=sy;
+      if(tileBlocked(Math.floor(pl.x),Math.floor(pl.y))){
+        pl.x=ox+sx;pl.y=oy; // slide along the curb
+        if(tileBlocked(Math.floor(pl.x),Math.floor(pl.y))){
+          pl.x=ox;pl.y=oy+sy;
+          if(tileBlocked(Math.floor(pl.x),Math.floor(pl.y))){pl.x=ox;pl.y=oy;}
+        }
+      }
       pl.rot+=vx*sp*dt*1.6;
       if(Math.abs(vx)>Math.abs(vy))pl.face={x:vx>0?1:-1,y:0};
       else pl.face={x:0,y:vy>0?1:-1};
@@ -406,24 +439,44 @@ function drawBackground(){
     var y=r*TILE,t=ROWTYPE[r];
     if(t==='goal'){ctx.fillStyle='#1d5c2e';ctx.fillRect(0,y,W,TILE);}
     else if(t==='start'){ctx.fillStyle='#3a3a44';ctx.fillRect(0,y,W,TILE);ctx.fillStyle='#55555f';ctx.fillRect(0,y,W,5);}
+    else if(t==='barrier'){
+      ctx.fillStyle='#43434e';ctx.fillRect(0,y,W,TILE);
+      ctx.fillStyle='#5a5a66';ctx.fillRect(0,y,W,5);
+      ctx.fillStyle='#2c2c34';ctx.fillRect(0,y+TILE-5,W,5);
+      ctx.fillStyle='rgba(216,185,106,.45)';
+      for(var hx2=6;hx2<W;hx2+=26)ctx.fillRect(hx2,y+TILE/2-2,12,4);
+      var bg=barriers[r];
+      if(bg){
+        ctx.fillStyle='#20202b';ctx.fillRect(bg.c0*TILE,y,(bg.c1-bg.c0)*TILE,TILE);
+        ctx.fillStyle='rgba(216,185,106,.95)';
+        ctx.fillRect(bg.c0*TILE,y,(bg.c1-bg.c0)*TILE,3);ctx.fillRect(bg.c0*TILE,y+TILE-3,(bg.c1-bg.c0)*TILE,3);
+        ctx.fillStyle=GOLD;ctx.font='900 15px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
+        for(var gc=bg.c0;gc<bg.c1;gc++)ctx.fillText('▲',gc*TILE+TILE/2,y+TILE/2+1);
+      }
+    }
     else if(t==='median'){ctx.fillStyle='#14402a';ctx.fillRect(0,y,W,TILE);ctx.fillStyle='#1a5236';ctx.fillRect(0,y+TILE-4,W,4);}
     else{ctx.fillStyle=(r%2)?'#17171f':'#1b1b26';ctx.fillRect(0,y,W,TILE);
       ctx.fillStyle='rgba(242,234,216,.28)';
       for(var x=8;x<W;x+=44)ctx.fillRect(x,y+TILE/2-1,22,2);}
   }
-  // goal: checkered band + flag
+  // goal: curb outside the goal zone; checkered band + flag inside it, at the far end
+  var gz=barriers[0]||{c0:4,c1:7};
+  ctx.fillStyle='#43434e';
+  ctx.fillRect(0,0,gz.c0*TILE,TILE);ctx.fillRect(gz.c1*TILE,0,W-gz.c1*TILE,TILE);
+  ctx.fillStyle='#5a5a66';
+  ctx.fillRect(0,0,gz.c0*TILE,5);ctx.fillRect(gz.c1*TILE,0,W-gz.c1*TILE,5);
   var sq=10;
-  for(var cx=0;cx<W/sq;cx++)for(var cy=0;cy<2;cy++){
-    ctx.fillStyle=((cx+cy)%2)?'#111':'#f5f5f5';ctx.fillRect(cx*sq,TILE-20+cy*sq,sq,sq);
+  for(var cx=gz.c0*TILE;cx<gz.c1*TILE;cx+=sq)for(var cy=0;cy<2;cy++){
+    ctx.fillStyle=(((cx/sq)|0)+cy)%2?'#111':'#f5f5f5';ctx.fillRect(cx,TILE-20+cy*sq,sq,sq);
   }
-  var fx=W/2;
+  var fx=(gz.c0+gz.c1)/2*TILE,fdir=gz.c0===0?1:-1;
   ctx.strokeStyle='#ddd';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(fx,34);ctx.lineTo(fx,4);ctx.stroke();
   for(var gx=0;gx<3;gx++)for(var gy=0;gy<2;gy++){
-    ctx.fillStyle=((gx+gy)%2)?'#111':'#f5f5f5';ctx.fillRect(fx+2+gx*7,4+gy*7,7,7);
+    ctx.fillStyle=((gx+gy)%2)?'#111':'#f5f5f5';
+    ctx.fillRect(fdir>0?fx+2+gx*7:fx-2-(gx+1)*7,4+gy*7,7,7);
   }
-  ctx.fillStyle=GOLD;ctx.font='900 15px system-ui';ctx.textAlign='left';ctx.textBaseline='middle';
-  ctx.fillText('GOAL!',10,TILE/2-4);
-  ctx.fillText('GOAL!',W-62,TILE/2-4);
+  ctx.fillStyle=GOLD;ctx.font='900 13px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillText('GOAL!',gz.c0===0?(gz.c1*TILE+W)/2:gz.c0*TILE/2,TILE/2);
   ctx.fillStyle='rgba(242,234,216,.75)';ctx.font='700 13px system-ui';ctx.textAlign='center';
   ctx.fillText('— START —',W/2,(ROWS-1)*TILE+TILE/2);
 }
